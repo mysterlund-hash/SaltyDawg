@@ -821,11 +821,11 @@ async function runTutorial(){
 }
 const FULLURL=/github\.io$/.test(location.hostname)?'../play/':'https://claude.ai/artifact/HpRjKtUKfXL3H1wxQYkGCA';
 async function tutBoot(){
+ await new Promise(r=>introThen(r));
  await new Promise(res=>{overlay(`<h2 style="font-size:30px;line-height:1.15">Magnifier</h2><p style="font-size:24px;line-height:1.35"><b>Press and hold</b> on any text to make it big.</p><p style="font-size:24px;line-height:1.35;border:2px dashed #ffcf5a;border-radius:12px;padding:12px">Try it now: press and hold on this box.</p><p style="font-size:20px;line-height:1.35">It works on every message, button and instruction, and on the board too.</p><div class="row"><button class="pri" id="tm" disabled style="font-size:22px;padding:12px 22px">Continue</button><button id="tms" style="font-size:18px">Skip</button></div>`);
   const t0=window.lastTxt||0,tm=document.getElementById('tm');const iv=setInterval(()=>{if((window.lastTxt||0)>t0){tm.disabled=false;tm.textContent='Got it. Continue'}},200);
   tm.onclick=()=>{clearInterval(iv);closeOverlay();res()};document.getElementById('tms').onclick=tm.onclick});
  await new Promise(res=>{overlay(`<h2 style="font-size:30px;line-height:1.15">Nice. Remember the magnifier.</h2><p style="font-size:22px;line-height:1.35">Any time you cannot read something, press and hold it. I will remind you when it helps.</p><div class="row"><button class="pri" id="tm2" style="font-size:22px;padding:12px 22px">Next</button></div>`);document.getElementById('tm2').onclick=()=>{closeOverlay();res()}});
- await new Promise(r=>introThen(r));
  await new Promise(res=>{overlay(`<h2>W.A.K.E. Training</h2><p>A short guided game for first timers. You fly <b>TEL-CORP</b> and learn the board, moving, anchoring, attacking, beaming, defending with pawns, runes and the hand limit. About 10 minutes.</p><div class="row"><button class="pri" id="tb">Begin training</button></div><p class="small" style="text-align:center"><a href="javascript:void(0)" id="tskip" style="color:#9a93c9">Skip to the full game</a></p>`);
   document.getElementById('tb').onclick=()=>{closeOverlay();res()};document.getElementById('tskip').onclick=()=>{location.href=FULLURL}});
  await runTutorial();
