@@ -12,15 +12,17 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto}
 header{padding:max(8px,env(safe-area-inset-top)) 10px 6px;display:flex;align-items:center;gap:8px;background:var(--panel);border-bottom:1px solid var(--line)}
 .score{flex:1;display:flex;flex-direction:column;gap:3px}
-.srow{display:flex;align-items:center;gap:6px;font-size:14px}.srow b{width:112px;font-size:13px;white-space:nowrap;font-weight:800}.you{font-size:9px;border:1px solid currentColor;border-radius:4px;padding:0 4px;vertical-align:1px;margin-left:3px}
-.pips{display:flex;gap:3px}.pip{width:13px;height:13px;transform:rotate(45deg) scale(.8);border:1.5px solid currentColor;border-radius:2px;opacity:.35}
+.srow{display:flex;align-items:center;gap:6px;font-size:14px}.srow b{width:100px;font-size:12px;white-space:nowrap;font-weight:800}.you{font-size:9px;border:1px solid currentColor;border-radius:4px;padding:0 4px;vertical-align:1px;margin-left:3px}
+.pips{display:flex;gap:3px;padding:0 2px}.pip{width:15px;height:15px;transform:rotate(45deg) scale(.8);border:2px solid currentColor;border-radius:3px;opacity:.35}.cnt{font-size:20px;font-weight:900;min-width:38px;text-align:right;line-height:1;text-shadow:0 0 8px currentColor}.cnt small{font-size:12px;font-weight:700;opacity:.65}.srow{margin:1px 0}
 .pip.on{opacity:1;background:currentColor;box-shadow:0 0 6px currentColor}
 .hud{text-align:right;font-size:13px;color:#c4bfe6;line-height:1.3;font-weight:600}.hud .turn{font-size:16px;font-weight:800}
 #boardWrap{flex:1;position:relative;min-height:0}
+#aidBtn{font:800 11px system-ui!important;line-height:1.1}#aidBtn.on{background:#3a2f7a!important;border-color:#ffcf5a!important;color:#ffcf5a!important}#toast{position:absolute;left:10px;right:62px;bottom:10px;z-index:6;background:#16122bee;border:1px solid #ffcf5a;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35;color:var(--ink);display:none}
+#sbH,#sbV{position:absolute;z-index:4;background:#ffffff14;border-radius:6px;display:none;touch-action:none}#sbH{left:8px;right:64px;bottom:2px;height:12px}#sbV{top:8px;bottom:64px;right:2px;width:12px}#sbH i,#sbV i{position:absolute;background:#a99cffcc;border-radius:6px;cursor:grab}#sbH i{top:0;bottom:0}#sbV i{left:0;right:0}
 #zoomBtns{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:5}#zoomBtns button{width:44px;height:44px;padding:0;border-radius:12px;background:#1a1736cc;border:1px solid var(--line);color:var(--ink);font:700 22px system-ui;touch-action:manipulation}#zoomBtns #zLbl{font-size:13px}
 #intro{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 40%,#1b1540 0%,#0a0817 60%,#05040c 100%);overflow:hidden;color:#f1d9a6;font-family:Georgia,'Times New Roman',serif}
 #intro .st{position:absolute;border-radius:50%;background:#fff;animation:tw 4s ease-in-out infinite}@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
-#intro .crawl{position:absolute;left:50%;top:100%;width:min(86vw,560px);transform:translateX(-50%);text-align:center;font-size:clamp(19px,4.6vw,26px);line-height:1.6;letter-spacing:.04em;animation:crawl 80s linear forwards;text-shadow:0 0 14px #ffb54a55}
+#intro .crawl{position:absolute;left:50%;top:100%;width:min(86vw,560px);transform:translateX(-50%);text-align:center;font-size:clamp(19px,4.6vw,26px);line-height:1.6;letter-spacing:.04em;animation:crawl 100s linear forwards;text-shadow:0 0 14px #ffb54a55}
 #intro .crawl h1{font:700 clamp(34px,10vw,64px)/1 system-ui,sans-serif;letter-spacing:.35em;margin:0 0 .15em;color:#fff;text-shadow:0 0 22px #ff4fd8aa,0 0 30px #3fe6ffaa}
 #intro .crawl .sub{font:600 13px system-ui,sans-serif;letter-spacing:.22em;color:#9aa;margin-bottom:2.4em}
 #intro .crawl p{margin:0 0 1.5em}#intro .crawl .C{color:#ff4fd8}#intro .crawl .A{color:#3fe6ff}#intro .crawl .fate{font-size:1.15em;color:#fff;margin-top:2em}
@@ -34,6 +36,7 @@ header{padding:max(8px,env(safe-area-inset-top)) 10px 6px;display:flex;align-ite
 #intro::before{top:0;background:linear-gradient(#05040c,#05040c00)}#intro::after{bottom:0;height:22%;background:linear-gradient(#05040c00,#05040c)}
 #intro{touch-action:none;cursor:grab}#intro .hint{position:absolute;left:16px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:3;font:600 13px system-ui,sans-serif;letter-spacing:.12em;color:#8a86b0}
 #introSkip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;font:700 17px system-ui,sans-serif;padding:12px 22px;border-radius:12px;background:#1a1736cc;color:#fff;border:1px solid #6b5fd0}
+#bigCard{position:fixed;inset:0;z-index:50;background:#05030fe6;display:none;align-items:center;justify-content:center;padding:16px;-webkit-touch-callout:none;user-select:none}#bigCard img{width:min(84vw,400px);max-height:84vh;height:auto;border-radius:14px;box-shadow:0 0 40px #000,0 0 0 2px #ffffff22;object-fit:contain;pointer-events:none}#bigCard small{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#9a93c9;font-size:13px}#hand .card{-webkit-touch-callout:none;user-select:none}
 #loupe{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #ffcf5a;background:#05040c;box-shadow:0 6px 22px #000c,0 0 0 2px #0008;overflow:hidden;pointer-events:none;z-index:40;display:none}#loupe svg{display:block;width:100%;height:100%}#loupe i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #000a}
 svg#board{width:100%;height:100%;display:block;touch-action:none}
 #msg{padding:7px 10px;font-size:15px;font-weight:600;color:#f1eeff;min-height:30px;border-top:1px solid var(--line);background:#100d22}
@@ -44,8 +47,8 @@ button:disabled{opacity:.35}button.pri{background:#3a2f7a;border-color:#6d5fd0}b
 .card{flex:0 0 auto;width:62px;height:87px;border-radius:7px;background-size:cover;background-position:center;border:2px solid transparent;position:relative;transition:transform .15s}
 .card.sel{border-color:var(--gold);transform:translateY(-7px)}.card.sug{border-color:#2fb77f;box-shadow:0 0 10px #2fb77f}.card.no{opacity:.3}
 .card .v{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font-size:19px;font-weight:900;background:#000c;border-radius:6px;padding:1px 6px;white-space:nowrap}
-.overlay{position:absolute;inset:0;background:#05040dcc;display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
-.overlay.low{align-items:flex-end;background:#05040d66;pointer-events:none}.overlay.low .box{pointer-events:auto}
+.overlay{position:fixed;inset:0;background:#05040dcc;display:flex;align-items:center;justify-content:center;z-index:20;padding:16px;overflow-y:auto}.overlay .box{margin:auto;max-height:none}@media (max-height:760px){.chit{width:96px;height:96px;margin:6px auto}.box{padding:10px}.box h2{margin:0 0 6px}}
+.overlay.low{position:absolute;align-items:flex-end;background:#05040d66;pointer-events:none}.overlay.low .box{pointer-events:auto}
 .box{background:var(--panel);border:1px solid #3b3470;border-radius:16px;padding:14px;max-width:420px;width:100%;box-shadow:0 10px 40px #000a}
 .box h2{margin:0 0 6px;font-size:22px}.box p{margin:6px 0;color:#ece8ff;font-size:16px}.box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .tot{display:flex;justify-content:center;gap:14px;align-items:center;font-size:36px;font-weight:800;margin:6px 0}
@@ -67,10 +70,10 @@ button:disabled{opacity:.35}button.pri{background:#3a2f7a;border-color:#6d5fd0}b
 <body>
 <div id="app">
  <header>
-  <div class="score"><div class="srow C"><b>TEL-CORP</b><div class="pips" id="pipsC"></div></div><div class="srow A"><b>A.S.A.L.T.</b><div class="pips" id="pipsA"></div></div></div>
+  <div class="score"><div class="srow C"><b>TEL-CORP</b><div class="pips" id="pipsC"></div><div class="cnt" id="cntC"></div></div><div class="srow A"><b>A.S.A.L.T.</b><div class="pips" id="pipsA"></div><div class="cnt" id="cntA"></div></div></div>
   <div class="hud"><div class="turn" id="turnLbl">W.A.K.E.</div><div id="cdLbl"></div><div id="resLbl"></div></div>
  </header>
- <div id="boardWrap"><svg id="board" viewBox="-0.15 -0.15 6.3 9.3" preserveAspectRatio="xMidYMid meet"></svg><div id="zoomBtns"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">&minus;</button><button id="zReset" aria-label="Reset zoom"><span id="zLbl">1x</span></button></div><div id="tipHost"></div><div id="ovHost"></div></div>
+ <div id="boardWrap"><svg id="board" viewBox="-0.15 -0.15 6.3 9.3" preserveAspectRatio="xMidYMid meet"></svg><div id="zoomBtns"><button id="aidBtn" aria-label="Aim aid">AIM<br>AID</button><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">&minus;</button><button id="zReset" aria-label="Reset zoom"><span id="zLbl">1x</span></button></div><div id="bigCard"><small>Tap to close</small></div><div id="sbH"><i></i></div><div id="sbV"><i></i></div><div id="toast"></div><div id="tipHost"></div><div id="ovHost"></div></div>
  <div id="msg">Welcome, operator.</div>
  <div id="actions"></div>
  <div id="hand"></div>
@@ -122,7 +125,8 @@ function yawFollow(prev,F){const d=dir(prev.a),p=[-d[1],d[0]];let best=null;
   let ok=true;for(const k of [1,-1]){const q=local({x:P.x+np[0]*HW*k,y:P.y+np[1]*HW*k},prev);if(Math.abs(q.u)>L/2+1e-6||Math.abs(q.v)>W/2+1e-6){ok=false;break}}if(!ok)continue;
   const err=Math.abs(m-L)-u*0.001;if(!best||err<best.err)best={err,P,a:Math.atan2(nd[1],nd[0])}}
  if(!best)return layFwd(prev);const nd=dir(best.a);return rectAt(best.P.x+nd[0]*L/2,best.P.y+nd[1]*L/2,best.a)}
-function lineCards(core,a,n){const out=[];let c=layFirst(core,a);out.push(c);for(let i=1;i<n;i++){c=layFwd(c);out.push(c)}return out}
+function aimFromCore(s,n,w){const A=UI.aim;if(A&&!A.frozen){const dx=w.x-s.x,dy=w.y-s.y,d=Math.hypot(dx,dy);if(d<=CORE)A.p0={x:dx,y:dy};else A.frozen=true}const p=A&&A.p0,off=p?{x:p.x,y:p.y}:{x:0,y:0},P={x:s.x+off.x,y:s.y+off.y};return{a:Math.atan2(w.y-P.y,w.x-P.x),off}}
+function lineCards(core,a,n){const out=[];const o=core.aimOff?{x:core.x+core.aimOff.x,y:core.y+core.aimOff.y}:core;let c=layFirst(o,a);out.push(c);for(let i=1;i<n;i++){c=layFwd(c);out.push(c)}return out}
 const shipRect=s=>rectAt(s.x,s.y,s.a);
 // ship silhouette: an oval around the drawn ship, like the Asteroid's rock outline
 const SA=0.28,SB=0.2;
@@ -223,9 +227,11 @@ function endOfTurn(f){while(S.hand[f].length>HANDMAX){const c=S.hand[f].slice().
   if(anchored(b)){if(S.noMine)log('The frozen Prosperity mines nothing this round.');else gain('C',anchored(g)?1:2,anchored(g)?'standoff mining':'mining')}
   else if(S.corpTurns>=3)gain('A',1,'TEL-CORP not drilling');
   if(S.corpTurns===COUNTDOWN&&!S.ever&&!S.cdPaid){S.cdPaid=true;gain('A',2,'missed the countdown')}}}
+async function humanDiscard(){const f=S.player;if(S.hand[f].length<=HANDMAX)return;UI.busy=true;UI.cardState=null;setActions([]);
+ await new Promise(res=>{const upd=()=>{const over=S.hand[f].length-HANDMAX;if(over<=0){UI.onCard=null;res();return}setMsg(`Discard phase: your hand limit is ${HANDMAX}. Tap ${over} card${over>1?'s':''} to discard.`);renderHand()};UI.onCard=c=>{discard(f,c);log(`You discard a ${c.t==='rune'?RUNES[c.k]:val(c)}.`);upd()};upd()});UI.busy=false;render()}
 async function gameLoop(){while(!S.over){const f=S.turn;startOfTurn(f);render();
   if(f===S.player&&!AUTO)await humanTurn();else await aiTurn(f);
-  if(window.__check)window.__check(S,f);if(S.over)break;endOfTurn(f);if(S.over)break;S.turn=enemy(f);if(S.turn==='C')S.round++;if(S.round>40){endGame(S.crystals.C>=S.crystals.A?'C':'A','Round limit reached.');break}}}
+  if(window.__check)window.__check(S,f);if(S.over)break;if(f===S.player&&!AUTO)await humanDiscard();endOfTurn(f);if(S.over)break;S.turn=enemy(f);if(S.turn==='C')S.round++;if(S.round>40){endGame(S.crystals.C>=S.crystals.A?'C':'A','Round limit reached.');break}}}
 // ===== movement core (shared by human and AI) =====
 function placeWake(f,card,r,s){S.hand[f]=S.hand[f].filter(x=>x.id!==card.id);const w={f,r,card,floating:false};S.cards.push(w);s.lastWake.push(w);return w}
 async function resolveLanding(s,cs,by,beamed){ // s already positioned
@@ -258,7 +264,7 @@ async function doAttack(s,kind,n,power,a){const f=s.f,chk=lineCheck(s,a,n,false,
  if(f==='A'&&t.cls==='Base'&&t.f==='C'&&anchored(t)){const isa=S.hand.A.find(c=>c.t==='rune'&&c.k==='isa');
   if(isa&&(f!==S.player||AUTO?true:await askYes('Anchors Aweigh!','Your line reaches the anchored Prosperity. Cast Isa to sever it at once, with no duel?','Anchors Aweigh!','Duel instead'))){discard('A',isa);log('Anchors Aweigh!');return sever(t,'A')}}
  result('HIT','#2fe0a0',{x:t.x,y:t.y-0.35});log(`Hit on ${sName(t)}! The last card flips: ${val(power)}.`);
- const r=await duel({atkF:f,defF:t.f,power:val(power),escalate:true,pawnOk:true,important:t.cls==='Base'||t.cls==='HeavyCruiser',label:`${sName(s)} fires at ${sName(t)}`,target:t});
+ const r=await duel({atkF:f,defF:t.f,power:val(power),escalate:true,pawnOk:false,important:t.cls==='Base'||t.cls==='HeavyCruiser',label:`${sName(s)} fires at ${sName(t)}`,target:t});
  if(r==='pawn')return;if(r)await applyHit(t,f);else log(`${sName(t)} holds.`)}
 // ===== beams =====
 function beamLock(s,cards){const last=cards[cards.length-1],[p,q]=fwdEdge(last);
@@ -321,7 +327,7 @@ async function aiFreeze(f,s){const eb=baseOf(enemy(f));if(!anchored(eb)||S.noMin
  const hd=S.hand[f].filter(c=>c.t==='ops'&&c.v>=11)[0];if(!hd)return false;const a0=Math.atan2(eb.y-s.y,eb.x-s.x);
  for(let k=-6;k<=6;k++){const a=a0+k*0.05,chk=lineCheck(s,a,n,false,'int');if(!chk.ok||chk.pawn)continue;if(!overlap(chk.cards[n-1],shipRect(eb)))continue;
   await doAttack(s,'int',n,hd,a);render();await wait(500);return true}return false}
-async function aiAttacks(f){for(const s of S.ships.filter(x=>x.f===f)){let guard=0;if(f==='A'&&SHIPS[s.cls].fire&&s.alive&&!aiShots(s).some(o=>o.t.cls==='Base'))await aiFreeze(f,s);while(guard++<3&&s.alive&&attacksLeft(s)>0&&!S.over){const sh=aiShots(s);if(!sh.length)break;const o=sh[0];
+async function aiAttacks(f){for(const s of S.ships.filter(x=>x.f===f)){let guard=0;if(f==='A'&&SHIPS[s.cls].fire&&s.alive&&!aiShots(s).some(o=>o.t.cls==='Base'))await aiFreeze(f,s);while(guard++<3&&s.alive&&attacksLeft(s)>0&&!S.over){const sh0=aiShots(s);if(!sh0.length)break;await pawnResponse(s,sh0[0].n);const sh=aiShots(s);if(!sh.length)break;const o=sh[0];
   if(S.hand[f].length<o.n+1)break;const pw=aiPower(f);if(!pw)break;const a=o.a+(rnd()-.5)*0.16*(mistake(.2)?3:1);
   await doAttack(s,'off',o.n,pw,a);render();await wait(500)}}}
 async function aiBeam(f){const s=S.ships.find(x=>x.f===f&&x.cls==='Transport');if(!s||!s.alive||s.beamed||s.frozen||s.wait)return;
@@ -363,14 +369,22 @@ function pickCard(msg,filter,suggest,cancel){return new Promise(res=>{UI.cardSta
  renderHand();setMsg(msg);setActions([...(suggest?[{l:`Use ${cardLabel(suggest)}`,c:'go',fn:()=>{UI.onCard=null;UI.cardState=null;renderHand();res(suggest)}}]:[]),...(cancel?[{l:'Cancel',fn:()=>{UI.onCard=null;UI.cardState=null;renderHand();res(null)}}]:[])])})}
 function aim(msg,compute,cancel){return new Promise(res=>{const base=cancel?[{l:'Cancel',fn:()=>{UI.aim=null;render();res(null)}}]:[];UI.aim={compute,res,a:null,pv:null,msg,base,blk:0};setMsg(msg);setActions(base)})}
 function toWorld(ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const g=document.getElementById('world');const m=(g||svg).getScreenCTM().inverse();const w=pt.matrixTransform(m);return{x:w.x,y:w.y}}
-function aimAt(w){const A=UI.aim;if(UI.replay)return;const a=Math.atan2(w.y-A.compute.pivot().y,w.x-A.compute.pivot().x);A.a=a;A.w=w;A.pv=A.compute.at(a,w);{const k=A.pv.blocker&&A.compute.setN?A.pv.idx+1:0;if(k!==A.blk){A.blk=k;setActions(k?[...A.base,{l:`Use ${k} card${k>1?'s':''}`,c:'go',fn:()=>{UI.rtok=(UI.rtok||0)+1;UI.replay=false;UI.flash=null;A.compute.setN(k);A.blk=-1;A.msg=`Now ${k} card${k>1?'s':''}. Drag to aim, let go to lock.`;setMsg(A.msg);aimAt(A.w)}}]:A.base)}}if(A.pv.warn)setMsg('Touches '+A.pv.warn+'. Let go to lay it anyway.');else if(A.pv.ok)setMsg(A.msg);renderBoard()}
+function aimAt(w){const A=UI.aim;if(UI.replay)return;const a=Math.atan2(w.y-A.compute.pivot().y,w.x-A.compute.pivot().x);A.a=a;A.w=w;A.pv=A.compute.at(a,w);if(A.pv&&A.pv.a!=null)A.a=A.pv.a;{const k=A.pv.blocker&&A.compute.setN?A.pv.idx+1:0;if(k!==A.blk){A.blk=k;setActions(k?[...A.base,{l:`Use ${k} card${k>1?'s':''}`,c:'go',fn:()=>{UI.rtok=(UI.rtok||0)+1;UI.replay=false;UI.flash=null;A.compute.setN(k);A.blk=-1;A.msg=`Now ${k} card${k>1?'s':''}. Drag to aim, let go to lock.`;setMsg(A.msg);aimAt(A.w)}}]:A.base)}}if(A.pv.warn)setMsg('Touches '+A.pv.warn+'. Let go to lay it anyway.');else if(A.pv.ok)setMsg(A.msg);renderBoard()}
 // ===== zoom: pinch, wheel, buttons; two fingers (or right/middle mouse drag) pan =====
 const ZM={s:1,cx:0,cy:0,w2:null},PTR=new Map();let GEST=null,PANM=null,PINCHED=false;
 function baseBox(){return isWide()?[-0.15,-0.15,9.3,6.3]:[-0.15,-0.15,6.3,9.3]}
 function applyView(){const b=baseBox(),w2=isWide();if(ZM.w2!==w2){ZM.w2=w2;ZM.s=1}
  if(ZM.s<=1.0001){ZM.s=1;ZM.cx=b[0]+b[2]/2;ZM.cy=b[1]+b[3]/2}
  const w=b[2]/ZM.s,h=b[3]/ZM.s;ZM.cx=Math.max(b[0]+w/2,Math.min(b[0]+b[2]-w/2,ZM.cx));ZM.cy=Math.max(b[1]+h/2,Math.min(b[1]+b[3]-h/2,ZM.cy));
- svg.setAttribute('viewBox',`${ZM.cx-w/2} ${ZM.cy-h/2} ${w} ${h}`);const r=document.getElementById('zLbl');if(r)r.textContent=ZM.s>1?ZM.s.toFixed(1)+'x':'1x'}
+ svg.setAttribute('viewBox',`${ZM.cx-w/2} ${ZM.cy-h/2} ${w} ${h}`);syncSB(b,w,h);const r=document.getElementById('zLbl');if(r)r.textContent=ZM.s>1?ZM.s.toFixed(1)+'x':'1x'}
+function syncSB(b,w,h){const H=document.getElementById('sbH'),V=document.getElementById('sbV');if(!H)return;const on=ZM.s>1.0001;H.style.display=V.style.display=on?'block':'none';if(!on)return;
+ const fx=(ZM.cx-w/2-b[0])/(b[2]-w),fy=(ZM.cy-h/2-b[1])/(b[3]-h);const tw=Math.max(.12,1/ZM.s);
+ H.firstChild.style.width=tw*100+'%';H.firstChild.style.left=fx*(1-tw)*100+'%';V.firstChild.style.height=tw*100+'%';V.firstChild.style.top=fy*(1-tw)*100+'%'}
+function sbDrag(el,horiz){let st=null;el.firstChild.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();el.firstChild.setPointerCapture(e.pointerId);st={p:horiz?e.clientX:e.clientY,cx:ZM.cx,cy:ZM.cy}});
+ el.firstChild.addEventListener('pointermove',e=>{if(!st)return;const b=baseBox(),tr=el.getBoundingClientRect(),len=horiz?tr.width:tr.height,tw=Math.max(.12,1/ZM.s),d=((horiz?e.clientX:e.clientY)-st.p)/(len*(1-tw)),span=(horiz?b[2]:b[3])*(1-1/ZM.s);if(horiz)ZM.cx=st.cx+d*span;else ZM.cy=st.cy+d*span;applyView()});
+ const end=()=>{st=null};el.firstChild.addEventListener('pointerup',end);el.firstChild.addEventListener('pointercancel',end);
+ el.addEventListener('pointerdown',e=>{if(e.target!==el)return;e.stopPropagation();const tr=el.getBoundingClientRect(),f=horiz?(e.clientX-tr.left)/tr.width:(e.clientY-tr.top)/tr.height,b=baseBox();const w=b[2]/ZM.s,h=b[3]/ZM.s;if(horiz)ZM.cx=b[0]+w/2+f*(b[2]-w);else ZM.cy=b[1]+h/2+f*(b[3]-h);applyView()})}
+sbDrag(document.getElementById('sbH'),true);sbDrag(document.getElementById('sbV'),false);
 function vbPoint(x,y){const pt=svg.createSVGPoint();pt.x=x;pt.y=y;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:q.y}}
 function zoomTo(ns,x,y){const an=vbPoint(x,y);ZM.s=Math.max(1,Math.min(4,ns));applyView();const p2=vbPoint(x,y);ZM.cx+=an.x-p2.x;ZM.cy+=an.y-p2.y;applyView()}
 function zoomMid(f){const r=svg.getBoundingClientRect();zoomTo(ZM.s*f,r.left+r.width/2,r.top+r.height/2)}
@@ -388,7 +402,7 @@ const endPtr=ev=>{PTR.delete(ev.pointerId);if(PANM){PANM=null;ev.stopImmediatePr
  if(PINCHED){GEST=null;UI.down=false;if(PTR.size===0)PINCHED=false;ev.stopImmediatePropagation()}};
 svg.addEventListener('pointerup',endPtr);svg.addEventListener('pointercancel',endPtr);
 svg.addEventListener('contextmenu',e=>e.preventDefault());
-svg.addEventListener('wheel',ev=>{ev.preventDefault();zoomTo(ZM.s*(ev.deltaY<0?1.2:1/1.2),ev.clientX,ev.clientY)},{passive:false});
+svg.addEventListener('wheel',ev=>{ev.preventDefault();if(ev.ctrlKey||ev.metaKey){zoomTo(ZM.s*Math.exp(-ev.deltaY*(ev.deltaMode?0.05:0.01)),ev.clientX,ev.clientY);return}const k=ev.deltaMode===1?16:1;let dx=ev.deltaX*k,dy=ev.deltaY*k;if(ev.shiftKey&&!dx){dx=dy;dy=0}panPx(-dx,-dy)},{passive:false});
 // ===== loupe: a magnifier bubble beside the finger while it is down on the board =====
 const loupe=document.createElement('div');loupe.id='loupe';loupe.innerHTML='<svg viewBox="0 0 1 1"></svg><i></i>';document.body.appendChild(loupe);
 const loupeSvg=loupe.firstChild;let loupeOn=false;
@@ -402,12 +416,12 @@ svg.addEventListener('pointerdown',ev=>{loupeEv=ev;clearTimeout(loupeT);loupeT=s
 svg.addEventListener('pointermove',ev=>{loupeEv=ev;if(loupeOn)moveLoupe(ev)});
 const stopLoupe=()=>{clearTimeout(loupeT);loupeEv=null;hideLoupe()};window.addEventListener('pointerup',stopLoupe);window.addEventListener('pointercancel',stopLoupe);
 document.getElementById('zIn').onclick=()=>zoomMid(1.4);document.getElementById('zOut').onclick=()=>zoomMid(1/1.4);document.getElementById('zReset').onclick=()=>{ZM.s=1;applyView()};
-svg.addEventListener('pointerdown',ev=>{UI.down=true;if(UI.aim){svg.setPointerCapture(ev.pointerId);aimAt(toWorld(ev))}else if(UI.onDrag){svg.setPointerCapture(ev.pointerId);UI.onDrag(toWorld(ev))}});
+svg.addEventListener('pointerdown',ev=>{UI.down=true;if(UI.aim){svg.setPointerCapture(ev.pointerId);const w0=toWorld(ev),A0=UI.aim;A0.p0=null;A0.frozen=true;try{const pv=A0.compute.pivot(),dx=w0.x-pv.x,dy=w0.y-pv.y,d=Math.hypot(dx,dy);if(A0.compute.core&&d<=CORE*1.5){A0.frozen=false;A0.p0=d>CORE?{x:dx*CORE/d,y:dy*CORE/d}:{x:dx,y:dy}}}catch(_){}aimAt(w0)}else if(UI.onDrag){svg.setPointerCapture(ev.pointerId);UI.onDrag(toWorld(ev))}});
 svg.addEventListener('pointermove',ev=>{if(UI.aim&&(UI.down||ev.pointerType==='mouse'))aimAt(toWorld(ev));else if(UI.onDrag&&(UI.down||ev.pointerType==='mouse'))UI.onDrag(toWorld(ev))});
-svg.addEventListener('pointerup',ev=>{UI.down=false;const w=toWorld(ev);
+svg.addEventListener('pointerup',ev=>{UI.down=false;if(Date.now()-lastBig<800)return;const w=toWorld(ev);
  if(UI.aim){aimAt(w);const A=UI.aim;if(A.pv&&A.pv.ok){UI.aim=null;A.res(A.a);render()}else if(A.pv){setMsg(`Can't lock there: ${A.pv.why||'blocked'}. Drag to re-aim.`);if(A.pv.kind==='line'&&A.pv.idx!=null&&!UI.replay)playLine(A.pv.cards.slice(0,A.pv.idx+1),A.pv.f||S.player,A.pv.idx)}return}
  if(UI.onTap){UI.onTap(w);return}
- if(S&&S.turn===S.player&&!UI.busy){const s=S.ships.find(s=>s.alive&&s.f===S.player&&circleRect(w,0,shipRect(s)));UI.sel=s?s.id:null;idle()}});
+ if(S&&S.turn===S.player&&!UI.busy){const s=S.ships.find(s=>s.alive&&s.f===S.player&&circleRect(w,0,shipRect(s)));const e=s?null:S.ships.find(s=>s.alive&&s.f!==S.player&&circleRect(w,0,shipRect(s)));UI.sel=s?s.id:null;UI.insp=e?e.id:null;idle()}});
 function tapPoint(msg,valid,cancel){return new Promise(res=>{setMsg(msg);UI.onTap=w=>{if(valid(w)){UI.onTap=null;res(w)}};setActions(cancel?[{l:'Cancel',fn:()=>{UI.onTap=null;res(null)}}]:[])})}
 const cardLabel=c=>c.t==='ops'?(c.v===11?'HD 11':String(c.v)):RUNES[c.k];
 const cardImg=c=>c.t==='ops'?`assets/${c.f}_ops${c.v}.jpg`:`assets/${c.f}_rune_${c.k}.jpg`;
@@ -417,7 +431,7 @@ const TIPS={select:'<b>Your ship.</b> Each ship may move once and attack once, i
  attack:'<b>Attacking.</b> Declare how many cards, pick the last card (its value is your power), then drag to aim one straight line. It hits only if the far edge of the last card touches the target’s core. Short or overshot is a miss. Judge the distance by eye!',
  duel:'<b>Duels run on totals.</b> The shield must beat the attack (ties go to the attacker), then the attacker may add more, back and forth like poker. Whoever stops loses.',
  wakefight:'<b>Wakes are minefields.</b> Touching an enemy wake flips that card and it attacks you. That is why the cards you lay in a wake matter.',
- anchor:'<b>Anchored.</b> TEL-CORP mines 2 crystals each turn it stays anchored (1 if both Bases anchor). Only Isa or an attack severs it; a Cutter can pull it loose.',
+ anchor:'<b>Anchored.</b> TEL-CORP mines 2 crystals each turn it stays anchored (1 if both Bases anchor). Only Isa or an attack severs it; a Cutter can pull it loose. The Galleon may sail off the rock by choice.',
  beam:'<b>Beam.</b> Lock on with a straight line from the Transport’s core, then re-lay the same cards in a new direction to place the ship. An anchored enemy Base is pulled 1 card length instead. A last card of 13+ can push or pull the Asteroid.',
  interference:'<b>Interference.</b> Lays your full Fire. If any part of the last card lands on the ship, it is frozen: no moving, half fire. A 11+ freeze on a Base stops its mining. A miss stays as a floating shield.',
  rune_fehu:'<b>Rune: Fehu.</b> Draw 4. Tap it in your hand to cast.',rune_uruz:'<b>Rune: Uruz.</b> Worth 17 when played in a duel.',
@@ -428,22 +442,22 @@ function tip(k){if(AUTO||seen[k]||!S)return;let t=TIPS[k];if(k==='rune_isa')t=S.
  seen[k]=1;try{localStorage.setItem('wakeTips2',JSON.stringify(seen))}catch(e){}UI.tips=(UI.tips||[]);UI.tips.push(t);showTip()}
 function showTip(){const h=document.getElementById('tipHost');if(h.firstChild||!UI.tips||!UI.tips.length)return;h.innerHTML=`<div class="tip">${UI.tips.shift()}<br><button>Got it</button></div>`;h.querySelector('button').onclick=()=>{h.innerHTML='';showTip()}}
 // human turn
-function humanTurn(){return new Promise(res=>{UI.turnDone=()=>{UI.turnDone=null;res()};UI.sel=null;idle()})}
+function humanTurn(){return new Promise(res=>{UI.turnDone=()=>{UI.turnDone=null;UI.insp=null;res()};UI.sel=null;UI.insp=null;idle()})}
 function myShip(){return S.ships.find(s=>s.id===UI.sel&&s.alive)}
 function idle(){if(S.over||S.turn!==S.player)return;UI.busy=false;UI.onTap=null;UI.onCard=c=>{if(c.t==='rune')humanRune(c)};UI.cardState=null;render();
- const s=myShip();const b=[];
- if(s){tip('select');const canMove=!s.moved&&!s.frozen&&!s.wait&&!anchored(s)&&S.hand[s.f].length>0;
+ const s=myShip();const b=[];const ins=!s&&UI.insp!=null?S.ships.find(x=>x.id===UI.insp&&x.alive&&x.f!==S.player):null;
+ if(ins){const X={Base:'Anchors to the Asteroid to mine.',HeavyCruiser:'The heavy hitter of the fleet.',LightCruiser:'Plots lines through enemy wakes.',Transport:'Beams ships and tugs the Asteroid.'}[ins.cls]||'';setMsg(`ENEMY ${sName(ins)}: move ${moveOf(ins)}${SHIPS[ins.cls].fire?`, fire ${fireOf(ins)}`:ins.cls==='Transport'?`, beam ${SHIPS.Transport.tele}`:', no guns'}${anchored(ins)?', anchored':''}${ins.frozen?', frozen':''}. ${X}`)}
+ if(s){tip('select');const canMove=!s.moved&&!s.frozen&&!s.wait&&(!anchored(s)||(s.cls==='Base'&&s.f==='A'))&&S.hand[s.f].length>0;
   b.push({l:'Move',c:'pri',dis:!canMove,fn:()=>act(()=>humanMove(s))});
   if(SHIPS[s.cls].fire)b.push({l:`Attack${attacksLeft(s)>1?' ×'+attacksLeft(s):''}`,c:'warn',dis:attacksLeft(s)<=0||s.wait||S.hand[s.f].length<1,fn:()=>act(()=>humanAttack(s))});
   if(s.cls==='Transport')b.push({l:'Beam',c:'warn',dis:s.beamed||s.frozen||s.wait||S.hand[s.f].length<1,fn:()=>act(()=>humanBeam(s))});
-  b.push({l:'Pawn',dis:S.reserves[s.f]<=0,fn:()=>act(()=>humanPawn(s))});
   if(s.moved&&!s.mined&&s.lastWake.length&&S.reserves[s.f]>0&&S.hand[s.f].length)b.push({l:'Drop mine',fn:()=>act(()=>humanMine(s))});
-  const st=`${sName(s)}: move ${moveOf(s)}${SHIPS[s.cls].fire?`, fire ${fireOf(s)}`:''}${s.frozen?' (frozen)':''}${s.wait?' (arriving next turn)':''}.`;setMsg(S.lastLogT&&Date.now()-S.lastLogT<4000?S.log[S.log.length-1]+'  \u00b7  '+st:st)}
- else setMsg(S.lastLogT&&Date.now()-S.lastLogT<4000?S.log[S.log.length-1]:'Tap one of your ships, or a rune in your hand to cast it.');
+  const st=`${sName(s)}: move ${moveOf(s)}${SHIPS[s.cls].fire?`, fire ${fireOf(s)}`:s.cls==='Transport'?`, beam ${SHIPS.Transport.tele}`:''}${s.frozen?' (frozen)':''}${s.wait?' (arriving next turn)':''}.${anchored(s)&&!(s.cls==='Base'&&s.f==='A')?' Anchored: only a sever, push or pull can move it.':''}${anchored(s)&&s.cls==='Base'&&s.f==='A'?' Moving off the rock breaks your anchor.':''}`;setMsg(S.lastLogT&&Date.now()-S.lastLogT<4000?S.log[S.log.length-1]+'  \u00b7  '+st:st)}
+ else if(!ins)setMsg(S.lastLogT&&Date.now()-S.lastLogT<4000?S.log[S.log.length-1]:'Tap one of your ships, or a rune in your hand to cast it.');
  if(S.ships.some(x=>x.f===S.player&&!x.alive))b.push({l:'Summon',fn:()=>act(humanSummon)});
  if(S.lost[S.player]>0)b.push({l:'Rebuild pawn',fn:()=>act(humanRebuild)});
  b.push({l:'Rules',fn:openRules});b.push({l:'End turn',c:'go',fn:()=>{UI.sel=null;UI.onCard=null;UI.turnDone&&UI.turnDone()}});setActions(b)}
-async function act(fn){UI.busy=true;UI.onCard=null;try{await fn()}catch(e){console.error(e);log('Something went wrong: '+e.message)}if(S.over)return;idle()}
+async function act(fn){UI.busy=true;UI.onCard=null;try{await fn()}catch(e){console.error(e);log('Something went wrong: '+e.message)}finally{for(const sh of S.ships)sh.aimOff=null}if(S.over)return;idle()}
 async function humanMove(s){tip('move');const f=s.f;const max=Math.min(moveOf(s),S.hand[f].length);
  const n=await ask(`How many cards will ${sName(s)} lay? (move ${moveOf(s)})`,[...Array(max)].map((_,i)=>({k:i+1,l:`${i+1} card${i?'s':''}`,c:'pri'})).concat([{k:0,l:'Cancel'}]));if(!n)return;
  let prev=null,stop=null;
@@ -453,8 +467,8 @@ async function humanMove(s){tip('move');const f=s.f;const max=Math.min(moveOf(s)
    if(mode==='fwd1'){const c=layFirst(s,s.a);if(!inBounds(c))setMsg('No room straight ahead. Try TACK.');else if(await confirmHit(contacts(c,s,f,s.cls==='LightCruiser'),s))r=c;continue}
    if(mode==='fwd'){const c=layFwd(prev);if(!inBounds(c))setMsg('No room straight ahead. Try YAW.');else if(await confirmHit(contacts(c,s,f,s.cls==='LightCruiser'),s))r=c}
    else{const piv=prev?()=>{const p=fwdOf(prev);return p}:()=>({x:s.x,y:s.y});
-    let lastC=null;const at=(a,w)=>{const c=prev?yawFollow(prev,w):layFirst(s,a);lastC=c;const cs=contacts(c,s,f,s.cls==='LightCruiser');return{cards:[c],ok:inBounds(c),why:'off the board',kind:'move',warn:cs.length?describe(cs,s):''}};
-    await aim(prev?'YAW: drag the far end of the card anywhere; its back edge slides inside the last card. Let go to lock.':'TACK: drag to swing the first card around the core. Let go to lock.',{pivot:piv,at},false);r=lastC}}
+    let lastC=null;const at=(a,w)=>{let c;if(prev)c=yawFollow(prev,w);else{const o=aimFromCore(s,0,w);s.aimOff=o.off;c=layFirst({x:s.x+o.off.x,y:s.y+o.off.y},o.a)}lastC=c;const cs=contacts(c,s,f,s.cls==='LightCruiser');return{cards:[c],ok:inBounds(c),why:'off the board',kind:'move',warn:cs.length?describe(cs,s):''}};
+    await aim(prev?'YAW: drag the far end of the card anywhere; its back edge slides inside the last card. Let go to lock.':'TACK: press on the core, slide to adjust, drag out to set the angle. Let go to lock.',{core:prev?0:1,pivot:piv,at},false);s.aimOff=null;r=lastC}}
   placeWake(f,card,r,s);render();const cs=contacts(r,s,f,s.cls==='LightCruiser');if(cs.length){stop={r,cs};break}prev=r}
  let land,cs;
  if(stop){land=stop.r;cs=stop.cs;log(`${sName(s)}'s path is cut short; it lands on that card.`)}
@@ -463,19 +477,32 @@ async function humanMove(s){tip('move');const f=s.f;const max=Math.min(moveOf(s)
    else{let lastC=null;const at=(a,w)=>{const c=yawFollow(prev,w);lastC=c;const cs=contacts(c,s,f,s.cls==='LightCruiser',true);return{cards:[c],ok:inBounds(c),why:'off the board',kind:'ship',ship:s,warn:cs.length?describe(cs,s):''}};await aim('Drag the ship\u2019s bow anywhere; its back edge slides inside the last card. Let go to land.',{pivot:()=>fwdOf(prev),at});land=lastC}}
   cs=contacts(land,s,f,s.cls==='LightCruiser',true)}
  s.reorient=false;s.x=land.x;s.y=land.y;s.a=land.a;s.moved=true;log(`${sName(s)} moves ${s.lastWake.length} card${s.lastWake.length>1?'s':''}.`);render();await resolveLanding(s,cs,null)}
+function openSpot(p){return p.x>PR&&p.x<BW-PR&&p.y>PR&&p.y<BH-PR&&dist(p,S.ast)>=AR+PR-0.01&&!S.ships.some(s=>s.alive&&circleRect(p,PR,shipRect(s)))&&!S.pawns.some(q=>dist(q,p)<PR*2)}
+function dropPawn(f,p){S.reserves[f]--;S.pawns.push({x:p.x,y:p.y,f})}
+async function pawnResponse(att,n){const d=enemy(att.f);if(S.over||S.reserves[d]<=0)return 0;
+ if(d===S.player&&!AUTO){UI.reach={x:att.x,y:att.y,r:n+0.35};let placed=0;
+  while(S.reserves[d]>0){const r=await new Promise(res=>{setMsg(`${sName(att)} declares an attack, up to ${n} card${n>1?'s':''} long (the ring shows its reach). Place a pawn anywhere clear to block the line, or tap one of your ships to guard its core. ${S.reserves[d]} in reserve.`);renderBoard();
+   UI.onDrag=w=>{UI.ghostPawn={...w,ok:openSpot(w)};renderBoard()};
+   UI.onTap=w=>{const own=S.ships.find(x=>x.alive&&x.f===d&&!x.core&&circleRect(w,0,shipRect(x)));if(own){UI.onTap=null;UI.onDrag=null;UI.ghostPawn=null;res({core:own})}else if(openSpot(w)){UI.onTap=null;UI.onDrag=null;UI.ghostPawn=null;res(w)}else{UI.ghostPawn={...w,ok:false};renderBoard();setMsg('Not there: a ship, pawn or the Asteroid is in the way, or it is off the board.')}};
+   setActions([{l:placed?'Done':'No pawn',c:'go',fn:()=>{UI.onTap=null;UI.onDrag=null;UI.ghostPawn=null;res(null)}}])});
+   if(!r)break;if(r.core){S.reserves[d]--;r.core.core=true;log(`${NAME[d]} guards ${sName(r.core)}'s core with a M.I.N.E.Y.`)}else{dropPawn(d,r);log(`${NAME[d]} places a M.I.N.E.Y. in the line of fire.`)}placed++;render()}
+  UI.reach=null;UI.ghostPawn=null;setActions([]);render();return placed}
+ const tg=S.ships.filter(t=>t.f===d&&t.alive&&dist(t,att)<=n+0.4).sort((a,b)=>(b.cls==='Base'?1:0)-(a.cls==='Base'?1:0));
+ if(!tg.length||(rnd()<.35&&!tg.some(t=>t.cls==='Base')))return 0;const t=tg[0];if(!t.core&&rnd()<.4){S.reserves[d]--;t.core=true;log(`${NAME[d]} guards ${sName(t)}'s core with a M.I.N.E.Y.`);render();await wait(AUTO?0:700);return 1}const ux=(t.x-att.x)/(dist(t,att)||1),uy=(t.y-att.y)/(dist(t,att)||1);
+ for(const fr of [.6,.5,.7,.4,.8]){for(const off of [0,.12,-.12]){const dd=dist(t,att)*fr,p={x:att.x+ux*dd-uy*off,y:att.y+uy*dd+ux*off};if(openSpot(p)&&dist(p,att)>CORE+PR+.3){dropPawn(d,p);log(`${NAME[d]} places a M.I.N.E.Y. in the line of fire.`);render();await wait(AUTO?0:700);return 1}}}return 0}
 async function humanAttack(s){const f=s.f;const kind=await ask('Attack type?',[{k:'off',l:'Offensive (destroy)',c:'warn'},{k:'int',l:'Interference (freeze)',c:'pri'},{k:0,l:'Cancel'}]);if(!kind)return;
  tip(kind==='off'?'attack':'interference');const fire=fireOf(s);let n=fire;
  if(kind==='off'){const max=Math.min(fire,S.hand[f].length);n=await ask('How many cards will the line need? Judge it by eye.',[...Array(max)].map((_,i)=>({k:i+1,l:`${i+1}`,c:'pri'})).concat([{k:0,l:'Cancel'}]));if(!n)return}
  else if(S.hand[f].length<n){setMsg(`Interference needs ${n} cards.`);return}
- const pw=await pickCard('Pick your power card: the last card of the line. Its value is the attack power.',null,null,true);if(!pw)return;
- const at=a=>{const c=lineCheck(s,a,n,false,kind);return{...c,kind:'line',f}};
- const a=await aim(`Drag to point the ${n} card line from the core; picture where it ends. Let go to fire.`,{pivot:()=>({x:s.x,y:s.y}),at,setN:kind==='off'?(k=>{n=k}):null},true);if(a==null)return;
+ const pr=await pawnResponse(s,n);if(S.over)return;if(pr){const k=await ask(`${NAME[enemy(f)]} placed ${pr>1?pr+' pawns':'a pawn'}. Go ahead with the attack?`,[{k:'go',l:'Continue',c:'pri'},{k:0,l:'Cancel attack'}]);if(!k){render();return}}const pw=await pickCard('Pick your power card: the last card of the line. Its value is the attack power.',null,null,true);if(!pw)return;
+ const at=(a0,w)=>{const o=aimFromCore(s,n,w);s.aimOff=o.off;const c=lineCheck(s,o.a,n,false,kind);return{...c,kind:'line',f,a:o.a}};
+ const a=await aim(`Press on the core where the first card starts, then drag to set the angle. Let go to fire.`,{core:1,pivot:()=>({x:s.x,y:s.y}),at,setN:kind==='off'?(k=>{n=k}):null},true);if(a==null)return;
  await doAttack(s,kind,n,pw,a)}
 async function humanBeam(s){tip('beam');const f=s.f;const max=Math.min(SHIPS.Transport.tele+(s.raidho?1:0),S.hand[f].length);
  let n=await ask('Beam length: how many cards to lock on?',[...Array(max)].map((_,i)=>({k:i+1,l:`${i+1}`,c:'pri'})).concat([{k:0,l:'Cancel'}]));if(!n)return;
  const last=await pickCard('Pick the last beam card (13+ is needed to move the Asteroid).',null,lowestN(f,1)[0],true);if(!last)return;
- const at=a=>({...lineCheck(s,a,n,true),kind:'line',f});
- const a=await aim(`Drag to point the ${n} card lock on line; picture where it ends. Let go to lock.`,{pivot:()=>({x:s.x,y:s.y}),at,setN:k=>{n=k}},true);if(a==null)return;
+ const at=(a0,w)=>{const o=aimFromCore(s,n,w);s.aimOff=o.off;return{...lineCheck(s,o.a,n,true),kind:'line',f,a:o.a}};
+ const a=await aim(`Drag to point the ${n} card lock on line; picture where it ends. Let go to lock.`,{core:1,pivot:()=>({x:s.x,y:s.y}),at,setN:k=>{n=k}},true);if(a==null)return;
  const chk=lineCheck(s,a,n,true);const cards=[...lowestN(f,n-1,last),last];for(const c of cards)discard(f,c);
  const lk=chk.pawn?null:beamLock(s,chk.cards);s.beamed=true;render();await playLine(chk.cards,f);
  const ep=fwdOf(chk.cards[chk.cards.length-1]);
@@ -484,8 +511,8 @@ async function humanBeam(s){tip('beam');const f=s.f;const max=Math.min(SHIPS.Tra
  if(lk.type==='ast'){if(val(last)<13){log(`A ${val(last)} is too weak to move the Asteroid (needs 13+).`);return}
   const push=await ask('Move the Asteroid one card length:',[{k:'push',l:'Push away',c:'pri'},{k:'pull',l:'Pull closer',c:'pri'}]);tugAst(s,push==='push');return}
  const t=lk.obj;if(anchored(t)){if(t.f!==f){pullBase(s,t);return}log('Your anchored Base can’t be beamed.');return}
- const at2=b=>{const bo=beamOut(s,b,n,t);const cs=contacts(bo.rect,t,t.f,t.cls==='LightCruiser',true);return{cards:bo.cards,ok:bo.ok,why:'off the board or through the Asteroid',kind:'beam',ship:t,rect:bo.rect,warn:cs.length?describe(cs,t):''}};
- const b=await aim(`Locked on ${sName(t)}. Drag to re-lay the beam; the ship lands at its end.`,{pivot:()=>({x:s.x,y:s.y}),at:at2});
+ const at2=(b0,w)=>{const o=aimFromCore(s,n,w);s.aimOff=o.off;const b=o.a;const bo=beamOut(s,b,n,t);const cs=contacts(bo.rect,t,t.f,t.cls==='LightCruiser',true);return{cards:bo.cards,ok:bo.ok,why:'off the board or through the Asteroid',kind:'beam',ship:t,rect:bo.rect,a:b,warn:cs.length?describe(cs,t):''}};
+ const b=await aim(`Locked on ${sName(t)}. Drag to re-lay the beam; the ship lands at its end.`,{core:1,pivot:()=>({x:s.x,y:s.y}),at:at2});
  await finishBeam(s,t,b,n,f)}
 async function humanPawn(s){const f=s.f;const pt=await tapPoint('Tap the ship (core pawn) or a spot within one card length of it.',w=>(circleRect(w,0,shipRect(s))&&!s.core)||(dist(w,s)<1.1&&!S.ships.some(t=>t.alive&&circleRect(w,PR,shipRect(t)))&&dist(w,S.ast)>=AR+PR),true);if(!pt)return;
  S.reserves[f]--;if(circleRect(pt,0,shipRect(s))){s.core=true;log(`${sName(s)} launches a M.I.N.E.Y. onto its core.`)}else{S.pawns.push({x:pt.x,y:pt.y,f});log(`${sName(s)} launches a M.I.N.E.Y.`)}}
@@ -497,7 +524,7 @@ async function humanRune(c){const f=S.player;if(S.turn!==f||UI.busy)return;
  UI.busy=true;UI.onCard=null;
  if(c.k==='fehu'){castRune(f,c);return idle()}
  const filt={raidho:s=>s.f===f,tiwaz:s=>s.f===f&&SHIPS[s.cls].fire>0,hagalaz:s=>s.f===f&&!s.core&&(S.lost[f]||S.reserves[f]),isa:s=>s.f!==f}[c.k];
- const pt=await tapPoint(`${RUNES[c.k]}: tap a ${c.k==='isa'?'enemy':'friendly'} ship.`,w=>S.ships.some(s=>s.alive&&filt(s)&&circleRect(w,0,shipRect(s))),true);
+ const pt=await tapPoint(`${RUNES[c.k]}: ${({raidho:'one ship gets +1 card length to move and attack this turn.',tiwaz:'one ship may attack one extra time.',hagalaz:'put a M.I.N.E.Y. on one of your ships\u2019 cores.',isa:'freeze an enemy ship for a turn.'})[c.k]} Tap a ${c.k==='isa'?'enemy':'friendly'} ship.`,w=>S.ships.some(s=>s.alive&&filt(s)&&circleRect(w,0,shipRect(s))),true);
  if(pt){const s=S.ships.find(s=>s.alive&&filt(s)&&circleRect(pt,0,shipRect(s)));castRune(f,c,s)}idle()}
 function payUI(cost,title){return new Promise(res=>{const f=S.player,set=new Set();const tot=()=>[...set].reduce((a,id)=>a+val(S.hand[f].find(c=>c.id===id)),0);
  const upd=()=>{setMsg(`${title}: tap cards to pay ${cost} TU (runes count 14). Selected ${tot()}.`);setActions([{l:`Pay ${tot()}/${cost}`,c:'go',dis:tot()<cost,fn:()=>{UI.onCard=null;UI.cardState=null;for(const id of set)discard(f,S.hand[f].find(c=>c.id===id));res(true)}},{l:'Cancel',fn:()=>{UI.onCard=null;UI.cardState=null;res(false)}}]);renderHand()};
@@ -526,11 +553,15 @@ function openRules(){overlay(`<h2>How to play</h2>
 <div class="row"><button id="cl">Back to the fight</button></div>`);document.getElementById('cl').onclick=closeOverlay}
 // ===== rendering =====
 function render(){if(AUTO)return;renderHeader();renderBoard();renderHand();showTip()}
-function renderHeader(){for(const f of ['C','A']){const r=document.getElementById('pips'+f).parentElement;r.querySelector('b').innerHTML=NAME[f]+(f===S.player?' <span class="you">YOU</span>':'')}for(const f of ['C','A'])document.getElementById('pips'+f).innerHTML=Array.from({length:WIN},(_,i)=>`<div class="pip ${i<S.crystals[f]?'on':''}"></div>`).join('');
+function renderHeader(){for(const f of ['C','A']){const r=document.getElementById('pips'+f).parentElement;r.querySelector('b').innerHTML=NAME[f]+(f===S.player?' <span class="you">YOU</span>':'')}for(const f of ['C','A']){document.getElementById('cnt'+f).innerHTML=`${S.crystals[f]}<small>/${WIN}</small>`;document.getElementById('pips'+f).innerHTML=Array.from({length:WIN},(_,i)=>`<div class="pip ${i<S.crystals[f]?'on':''}"></div>`).join('');}
  document.getElementById('turnLbl').innerHTML=`<span class="${S.turn}">${S.turn===S.player?'Your turn':NAME[S.turn]+' moves'}</span>`;
  document.getElementById('cdLbl').textContent=S.ever?(anchored(baseOf('C'))?'Anchored':'Base loose'):`Countdown ${Math.max(0,COUNTDOWN-S.corpTurns)}`;
  document.getElementById('resLbl').textContent=`Pawns ${S.reserves[S.player]} · Hand ${S.hand[S.player].length}`}
 const deg=a=>a*180/Math.PI+90;
+let AID=false;try{AID=localStorage.getItem('wakeAid')==='1'}catch(e){}
+let toastT=null;function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',7000)}
+function syncAid(){document.getElementById('aidBtn').classList.toggle('on',AID)}
+document.getElementById('aidBtn').addEventListener('click',()=>{AID=!AID;try{localStorage.setItem('wakeAid',AID?'1':'0')}catch(e){}syncAid();if(AID)toast('Aim aid on. A word from the old hands: the best operatives picture the line in their head, using the card and the pawns right in front of them, and never lean on borrowed tech. Turn this off when you are ready to fly by eye.');else toast('Aim aid off. Fly by eye.');renderBoard()});syncAid();
 function cardSvg(r,href,op,stroke,dash){return `<g transform="translate(${r.x.toFixed(3)},${r.y.toFixed(3)}) rotate(${deg(r.a).toFixed(1)})"><image href="${href}" x="${-W/2}" y="${-L/2}" width="${W}" height="${L}" preserveAspectRatio="none" opacity="${op}" clip-path="url(#rc)"/>${stroke?`<rect x="${-W/2}" y="${-L/2}" width="${W}" height="${L}" rx="${RC}" fill="none" stroke="${stroke}" stroke-width="0.03" ${dash?'stroke-dasharray="0.08 0.06"':''}/>`:''}</g>`}
 const COL={C:'#ff4fd8',A:'#3fe6ff'};
 function pawnSvg(x,y,f,s=1){return `<g transform="translate(${x},${y}) scale(${s}) rotate(${isWide()?90:0})" pointer-events="none"><circle cy="0.03" r="0.09" fill="${COL[f]}"/><circle cy="-0.08" r="0.055" fill="${COL[f]}"/><circle cy="-0.08" r="0.022" fill="#0b0918"/></g>`}
@@ -546,12 +577,13 @@ function renderBoard(){if(!S){svg.innerHTML='';return}let o=`<defs><radialGradie
   else{o+=cardSvg(c.r,`assets/${c.f}_back.jpg`,.75,col);o+=`<g transform="translate(${c.r.x},${c.r.y}) rotate(${deg(c.r.a)})" pointer-events="none"><rect x="${-W/2}" y="${-L/2}" width="${W}" height="${L}" rx="${RC}" fill="url(#haz${c.f})" stroke="${col}" stroke-width="0.04" stroke-dasharray="0.09 0.05"/></g>`}}
  for(const p of S.pawns)o+=pawnSvg(p.x,p.y,p.f);
  if(UI.ghostPawn){const g=UI.ghostPawn;o+=`<circle cx="${g.x}" cy="${g.y}" r="${PR+0.04}" fill="none" stroke="${g.ok?'#2fe0a0':'#ff5a6a'}" stroke-width="0.025"/><g opacity=".6">${pawnSvg(g.x,g.y,S.player)}</g>`}
- for(const s of S.ships){if(!s.alive)continue;const sel=UI.sel===s.id;o+=cardSvg(s,`assets/${s.f}_card_${s.cls}.jpg`,s.frozen?.5:1,sel?'#ffcf5a':COL[s.f]);
+ if(UI.reach)o+=`<circle cx="${UI.reach.x}" cy="${UI.reach.y}" r="${UI.reach.r}" fill="#ff5a6a12" stroke="#ff5a6a" stroke-width=".03" stroke-dasharray=".12 .08"/>`;
+ for(const s of S.ships){if(!s.alive)continue;const sel=UI.sel===s.id||UI.insp===s.id;o+=cardSvg(s,`assets/${s.f}_card_${s.cls}.jpg`,s.frozen?.5:1,sel?'#ffcf5a':COL[s.f]);
   o+=`<g transform="translate(${s.x},${s.y})" pointer-events="none"><circle r="${CORE}" fill="${COL[enemy(s.f)]}" fill-opacity=".14" stroke="${COL[enemy(s.f)]}" stroke-width="0.035"/>
   ${s.core?pawnSvg(0,0.02,s.f,1.2):''}${anchored(s)?`<circle r="${CORE+0.06}" fill="none" stroke="#ffcf5a" stroke-width="0.03" stroke-dasharray="0.05 0.04"/>`:''}
   ${s.frozen?`<text y="0.1" text-anchor="middle" font-size="0.3" transform="rotate(${isWide()?90:0})">❄</text>`:''}${s.reorient?`<text y="-0.3" text-anchor="middle" font-size="0.19" font-weight="800" fill="#ffcf5a" style="paint-order:stroke" stroke="#000" stroke-width="0.03" transform="rotate(${isWide()?90:0})">reorienting</text>`:''}${s.wait?`<text y="-0.3" text-anchor="middle" font-size="0.2" font-weight="800" fill="#ffcf5a" style="paint-order:stroke" stroke="#000" stroke-width="0.03" transform="rotate(${isWide()?90:0})">arriving</text>`:''}</g>`}
  const pv=UI.aim&&UI.aim.pv;if(pv&&pv.blocker){const t=pv.blocker;o+=`<circle cx="${t.x}" cy="${t.y}" r="0.34" fill="#ff5a6a22" stroke="#ff5a6a" stroke-width="0.04" stroke-dasharray="0.08 0.06"/>`}
- if(pv&&pv.kind==='line'){const c0=pv.cards[0],a0=aftOf(c0),d=dir(c0.a),p=[-d[1],d[0]],len=0.36,tip={x:a0.x+d[0]*(CORE+len),y:a0.y+d[1]*(CORE+len)},st={x:a0.x+d[0]*CORE,y:a0.y+d[1]*CORE},col=pv.ok?'#ffcf5a':'#ff5a6a';
+ if(pv&&pv.kind==='line'){if(AID)for(const c of pv.cards)o+=cardSvg(c,`assets/${pv.f||S.player}_back.jpg`,.3,pv.ok?'#ffcf5a':'#ff5a6a');const c0=pv.cards[0],a0=aftOf(c0),d=dir(c0.a),p=[-d[1],d[0]],len=0.36,tip={x:a0.x+d[0]*0.5,y:a0.y+d[1]*0.5},st={x:a0.x,y:a0.y},col=pv.ok?'#ffcf5a':'#ff5a6a';
   o+=`<line x1="${st.x}" y1="${st.y}" x2="${tip.x}" y2="${tip.y}" stroke="${col}" stroke-width="0.04" stroke-linecap="round"/><polygon points="${tip.x+d[0]*0.1},${tip.y+d[1]*0.1} ${tip.x+p[0]*0.07},${tip.y+p[1]*0.07} ${tip.x-p[0]*0.07},${tip.y-p[1]*0.07}" fill="${col}"/>`}
  else if(pv){const col=!pv.ok?'#ff5a6a':pv.warn?'#ffb020':'#2fe0a0';for(const c of pv.cards)o+=cardSvg(c,`assets/${S.player}_back.jpg`,.55,col);
     if(pv.kind==='ship'){o+=cardSvg(pv.cards[0],`assets/${pv.ship.f}_card_${pv.ship.cls}.jpg`,.6,col)}
@@ -562,7 +594,16 @@ function renderBoard(){if(!S){svg.innerHTML='';return}let o=`<defs><radialGradie
  const W2=isWide();applyView();
  svg.innerHTML=`<g id="world" transform="${W2?'translate(0,6) rotate(-90)':''}">${o}</g>`}
 function renderHand(){if(AUTO||!S)return;const f=S.player;document.getElementById('hand').innerHTML=S.hand[f].map(c=>{const st=UI.cardState?UI.cardState(c):'';return `<div class="card ${st}" data-id="${c.id}" style="background-image:url(${cardImg(c)})"><span class="v">${cardLabel(c)}</span></div>`}).join('')}
-document.getElementById('hand').addEventListener('click',ev=>{const e=ev.target.closest('.card');if(!e||!S)return;const c=S.hand[S.player].find(x=>x.id===e.dataset.id);if(c&&UI.onCard)UI.onCard(c)});
+let lastBig=0;
+function showBig(src){const el=document.getElementById('bigCard');el.querySelectorAll('img').forEach(i=>i.remove());const im=new Image();im.src=src;el.prepend(im);el.style.display='flex';lastBig=Date.now()}
+(function(){const el=document.getElementById('bigCard');const close=e=>{e.preventDefault();e.stopPropagation();el.style.display='none';lastBig=Date.now()};el.addEventListener('pointerdown',close);el.addEventListener('click',close)})();
+function holdWatch(target,pick,ms){let t=null,x0=0,y0=0;const stop=()=>{clearTimeout(t);t=null};
+ target.addEventListener('pointerdown',e=>{stop();const src=pick(e);if(!src)return;x0=e.clientX;y0=e.clientY;t=setTimeout(()=>{t=null;showBig(src)},ms)});
+ target.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
+ for(const k of ['pointerup','pointercancel','pointerleave'])target.addEventListener(k,stop);target.addEventListener('contextmenu',e=>e.preventDefault())}
+holdWatch(document.getElementById('hand'),e=>{const el=e.target.closest('.card');if(!el||!S)return null;const c=S.hand[S.player].find(x=>x.id===el.dataset.id);return c?cardImg(c):null},450);
+holdWatch(svg,e=>{if(!S||UI.aim||UI.onTap||UI.onDrag||UI.busy||UI.replay||ZM&&PTR&&PTR.size>1)return null;const w=toWorld(e);const sh=S.ships.find(s=>s.alive&&circleRect(w,0,shipRect(s)));return sh?`assets/${sh.f}_card_${sh.cls}.jpg`:null},750);
+document.getElementById('hand').addEventListener('click',ev=>{if(Date.now()-lastBig<800)return;const e=ev.target.closest('.card');if(!e||!S)return;const c=S.hand[S.player].find(x=>x.id===e.dataset.id);if(c&&UI.onCard)UI.onCard(c)});
 // ===== start =====
 
 // ===== opening crawl: first-timers read it, returning players skip =====
@@ -571,25 +612,25 @@ function introThen(go){if(/uitest|autotest/.test(location.hash)){go();return}
  el.innerHTML=st+`<div class="crawl"><h1>W.A.K.E.</h1><div class="sub">WIDE AREA KINETIC ENVIRONMENT</div>
  <div class="tag C">TEL-CORP SECTOR CONTROL</div>
  <p class="corp">Alert. You are approaching Sector 75.</p>
- <p class="corp">The asteroids here are direct tenants of the Giant, and contain some of the largest crystal veins found in decades.</p>
- <p class="corp">Triberium powers every ship, every home, every breath. You are what remains of humanity's will, and you have been given a side.</p>
+ <p class="corp">The asteroids here are direct remnants of the Giant, and contain some of the largest Triberium crystal veins found in decades.</p>
+ <p class="corp">Triberium crystals power every ship, every home, every breath. The Giant left these riches for humanity, and they are yours by right. Keep them from the insurgents who would leave us in the cold dark. Triberium may even carry us to a new world.</p>
  <p class="corp">If you are here to enlist with TEL-CORP, you may commence your simulation training now.</p>
  <p class="corp">If you are here to sightsee, or for any other reason, it is highly recommended that you fly around the perimeter. Just follow the glowing M.I.N.E.Y. drones.</p>
  <div class="tag A glitch">&#9608;&#9619; SIGNAL INTERCEPTED &#9619;&#9608;</div>
  <p class="sig">Pilot, ignore the drones.</p>
- <p class="sig">That rock is not theirs to fence off. TEL-CORP anchors, drills and hoards.</p>
- <p class="sig">We cut the anchor loose and take it back. Fly with us, or fly into the wake.</p>
- <p class="sig">A.S.A.L.T. is listening.</p>
- <p class="fate">Two powers. One Asteroid.<br>Choose your side.</p></div><div class="hint">DRAG TO SCRUB</div><button id="introSkip">Skip</button>`;
+ <p class="sig">This rock is one of many we fight over, again and again. It is a piece of something that was alive, a mind the size of a world. It spoke to us in runes that mirrored our own ancient language, and it gave us gifts.</p>
+ <p class="sig">TEL-CORP wants to own those gifts and use them for its own hunger, for greed and power. That road leads to another Schism, and there may be no coming back from this one.</p>
+ <p class="sig">Time to do what is right, Drifter. No more floating. Learn to bleed a living thing dry for them, or ride the Wakes with us and save humanity, or let fate decide for you.</p>
+</div><div class="hint">DRAG TO SCRUB</div><button id="introSkip">Skip</button>`;
  document.body.appendChild(el);let done=false;const end=()=>{if(done)return;done=true;el.style.transition='opacity .5s';el.style.opacity='0';setTimeout(()=>{el.remove();go()},520)};
- const crawl=el.querySelector('.crawl'),DUR=80000,anim=()=>crawl.getAnimations()[0];let dragY=null,t0=0;
+ const crawl=el.querySelector('.crawl'),DUR=100000,anim=()=>crawl.getAnimations()[0];let dragY=null,t0=0;
  el.addEventListener('pointerdown',e=>{if(e.target.id==='introSkip')return;const a=anim();if(!a)return;a.pause();dragY=e.clientY;t0=a.currentTime;try{el.setPointerCapture(e.pointerId)}catch(_){}});
  el.addEventListener('pointermove',e=>{if(dragY==null)return;const a=anim();if(!a)return;const dist=crawl.offsetHeight+innerHeight;a.currentTime=Math.max(0,Math.min(DUR-5,t0+(dragY-e.clientY)/dist*DUR))});
  const rel=()=>{if(dragY==null)return;dragY=null;const a=anim();if(a)a.play()};el.addEventListener('pointerup',rel);el.addEventListener('pointercancel',rel);
  el.addEventListener('wheel',e=>{e.preventDefault();const a=anim();if(!a)return;const dist=crawl.offsetHeight+innerHeight;a.currentTime=Math.max(0,Math.min(DUR-5,a.currentTime+e.deltaY/dist*DUR))},{passive:false});
  document.getElementById('introSkip').onclick=end;el.querySelector('.crawl').addEventListener('animationend',end)}
 function startScreen(){S=null;UI={};document.getElementById('hand').innerHTML='';setActions([]);renderBoard();
- overlay(`<h2>W.A.K.E.</h2><p>TEL-CORP vs A.S.A.L.T., pocket edition. Lay your wakes, aim by eye, and fight for the Asteroid.</p><p style="font-weight:700">Let fate lead the way.</p><p class="small">Flip the turn chit for a random side, or pick one. TEL-CORP always moves first.</p>
+ overlay(`<h2>W.A.K.E.</h2><p>TEL-CORP vs A.S.A.L.T., pocket edition. Lay your wakes, aim by eye, and fight for the Asteroid.</p><p style="font-weight:700">Let fate lead the way.</p><p class="small">Flip the turn chit for a random side, or pick one. <span style="white-space:nowrap">TEL-CORP</span> always moves first.</p>
  <div class="chit" id="chit" style="background-image:url(assets/chit_C.jpg)"></div><div class="row" style="justify-content:center"><button class="pri" id="flip">Flip the chit</button></div>
  <p class="small" style="text-align:center;margin-top:12px">or choose your side</p><div class="row" style="justify-content:center"><button id="pickC" style="border-color:#ff4fd8;color:#ff4fd8">Play TEL-CORP</button><button id="pickA" style="border-color:#3fe6ff;color:#3fe6ff">Play A.S.A.L.T.</button></div>`);
  const lockStart=()=>['flip','pickC','pickA'].forEach(id=>{const e=document.getElementById(id);if(e){e.disabled=true;e.onclick=null}});
@@ -600,11 +641,11 @@ function chitResult(f){setup(f);render();overlay(`<h2 style="font-size:20px;line
  document.getElementById('pp').onclick=()=>{closeOverlay();placePawns(2)};document.getElementById('sk').onclick=()=>{closeOverlay();beginMatch()}}
 function pawnSpot(w,astUsed){const d=dist(w,S.ast),half=home(S.player)==='bottom'?w.y>BH/2:w.y<BH/2;let p={x:w.x,y:w.y},onAst=false;
  if(!astUsed&&d<AR+0.55){const u=d||1;p={x:S.ast.x+(w.x-S.ast.x)/u*(AR+PR),y:S.ast.y+(w.y-S.ast.y)/u*(AR+PR)};onAst=true}
- const ok=p.x>PR&&p.x<BW-PR&&p.y>PR&&p.y<BH-PR&&(onAst||half)&&dist(p,S.ast)>=AR+PR-0.01&&!S.ships.some(s=>circleRect(p,PR,shipRect(s)))&&!S.pawns.some(q=>dist(q,p)<PR*2);return{p,ok,onAst}}
+ const ok=p.x>PR&&p.x<BW-PR&&p.y>PR&&p.y<BH-PR&&(onAst||half)&&dist(p,S.ast)>=AR+PR-0.01&&!S.ships.some(s=>circleRect(p,PR,shipRect(s)))&&!S.pawns.some(q=>dist(q,p)<PR*2);let why='';if(!ok){if(astUsed&&d<AR+0.55&&!half)why='Only one opening pawn may touch the Asteroid, and you already placed it. Put this one on your own half.';else if(!(onAst||half))why='Too far. Opening pawns go on your own half'+(astUsed?'.':' (one may touch the Asteroid).');else if(dist(p,S.ast)<AR+PR-0.01)why='That is on the Asteroid rock. Tap beside it.';else if(S.ships.some(s=>circleRect(p,PR,shipRect(s))))why='A ship is in the way. Pick a clear spot.';else if(S.pawns.some(q=>dist(q,p)<PR*2))why='Another pawn is already there. Pick a clear spot.';else why='Keep the pawn inside the board.'}return{p,ok,onAst,why}}
 async function placePawns(n){let astUsed=false;for(let i=0;i<n;i++){
  const r=await new Promise(res=>{setMsg(`Pawn ${i+1} of ${n}: tap your half${astUsed?'':', or near the Asteroid to snap onto its rock and drag around it'}. Let go to place.`);setActions([]);
   UI.onDrag=w=>{const sp=pawnSpot(w,astUsed);UI.ghostPawn={...sp.p,ok:sp.ok};renderBoard()};
-  UI.onTap=w=>{const sp=pawnSpot(w,astUsed);if(sp.ok){UI.onTap=null;UI.onDrag=null;UI.ghostPawn=null;res(sp)}else{UI.ghostPawn={...sp.p,ok:false};renderBoard();setMsg('Not there: use your own half or the Asteroid, clear of ships and pawns.')}}});
+  UI.onTap=w=>{const sp=pawnSpot(w,astUsed);if(sp.ok){UI.onTap=null;UI.onDrag=null;UI.ghostPawn=null;res(sp)}else{UI.ghostPawn={...sp.p,ok:false};renderBoard();setMsg(sp.why||'Not there.')}}});
  if(r.onAst)astUsed=true;S.pawns.push({x:r.p.x,y:r.p.y,f:S.player});S.reserves[S.player]--;render()}beginMatch()}
 function beginMatch(){const f=S.ai;let k=0;while(k<2){const x=0.4+rnd()*5.2,y=home(f)==='top'?1.5+rnd()*2.8:4.7+rnd()*2.8,w={x,y};if(S.ships.some(s=>circleRect(w,PR+.1,shipRect(s)))||dist(w,S.ast)<AR+.2)continue;S.pawns.push({x,y,f});S.reserves[f]--;k++}
  log('The match begins. TEL-CORP moves first.');render();gameLoop()}
