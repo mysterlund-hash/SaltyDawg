@@ -37,7 +37,7 @@ header{padding:max(8px,env(safe-area-inset-top)) 10px 6px;display:flex;align-ite
 #intro{touch-action:none;cursor:grab}#intro .hint{position:absolute;left:16px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:3;font:600 13px system-ui,sans-serif;letter-spacing:.12em;color:#8a86b0}
 #introSkip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;font:700 17px system-ui,sans-serif;padding:12px 22px;border-radius:12px;background:#1a1736cc;color:#fff;border:1px solid #6b5fd0}
 #bigCard{position:fixed;inset:0;z-index:50;background:#05030fe6;display:none;align-items:center;justify-content:center;padding:16px;-webkit-touch-callout:none;user-select:none}#bigCard img{width:min(84vw,400px);max-height:84vh;height:auto;border-radius:14px;box-shadow:0 0 40px #000,0 0 0 2px #ffffff22;object-fit:contain;pointer-events:none}#bigCard small{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#9a93c9;font-size:13px}#hand .card{-webkit-touch-callout:none;user-select:none}
-#loupe{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #ffcf5a;background:#05040c;box-shadow:0 6px 22px #000c,0 0 0 2px #0008;overflow:hidden;pointer-events:none;z-index:40;display:none}#loupe svg{display:block;width:100%;height:100%}#loupe i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #000a}
+#tloupe{position:fixed;width:270px;height:120px;border-radius:16px;border:3px solid #ffcf5a;background:#0b0820;box-shadow:0 6px 22px #000c;overflow:hidden;pointer-events:none;z-index:45;display:none}#tloupe .tin{position:absolute;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0}#msg,#actions,.hud,#coach,#ovHost,#tipHost{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#loupe{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #ffcf5a;background:#05040c;box-shadow:0 6px 22px #000c,0 0 0 2px #0008;overflow:hidden;pointer-events:none;z-index:40;display:none}#loupe svg{display:block;width:100%;height:100%}#loupe i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #000a}
 svg#board{width:100%;height:100%;display:block;touch-action:none}
 #msg{padding:7px 10px;font-size:15px;font-weight:600;color:#f1eeff;min-height:30px;border-top:1px solid var(--line);background:#100d22}
 #actions{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;background:#100d22;min-height:50px}
@@ -58,6 +58,7 @@ button:disabled{opacity:.35}button.pri{background:#3a2f7a;border-color:#6d5fd0}b
 .small{font-size:14px;color:#c4bfe6}.C{color:var(--C)}.A{color:var(--A)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (min-width:800px) and (min-aspect-ratio:1/1){
+ #toast,.tip{position:fixed;left:calc(100vw - 420px);right:10px;top:auto;bottom:10px;max-height:40vh;overflow:auto}.tip{bottom:10px}#toast{bottom:150px}
  #app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 430px;grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"board head" "board msg" "board actions" "board hand"}
  header{grid-area:head;border-left:1px solid var(--line)}#boardWrap{grid-area:board}
  #msg{grid-area:msg;border-left:1px solid var(--line);font-size:16px;min-height:48px}#actions{grid-area:actions;flex-wrap:wrap;overflow:visible;border-left:1px solid var(--line)}
@@ -125,7 +126,7 @@ function yawFollow(prev,F){const d=dir(prev.a),p=[-d[1],d[0]];let best=null;
   let ok=true;for(const k of [1,-1]){const q=local({x:P.x+np[0]*HW*k,y:P.y+np[1]*HW*k},prev);if(Math.abs(q.u)>L/2+1e-6||Math.abs(q.v)>W/2+1e-6){ok=false;break}}if(!ok)continue;
   const err=Math.abs(m-L)-u*0.001;if(!best||err<best.err)best={err,P,a:Math.atan2(nd[1],nd[0])}}
  if(!best)return layFwd(prev);const nd=dir(best.a);return rectAt(best.P.x+nd[0]*L/2,best.P.y+nd[1]*L/2,best.a)}
-function aimFromCore(s,n,w){const A=UI.aim;if(A&&!A.frozen){const dx=w.x-s.x,dy=w.y-s.y,d=Math.hypot(dx,dy);if(d<=CORE)A.p0={x:dx,y:dy};else A.frozen=true}const p=A&&A.p0,off=p?{x:p.x,y:p.y}:{x:0,y:0},P={x:s.x+off.x,y:s.y+off.y};return{a:Math.atan2(w.y-P.y,w.x-P.x),off}}
+function aimFromCore(s,n,w){const A=UI.aim;if(A){const dx=w.x-s.x,dy=w.y-s.y,d=Math.hypot(dx,dy);if(d<=CORE){A.frozen=false;A.p0={x:dx,y:dy}}else A.frozen=true}const p=A&&A.p0,off=p?{x:p.x,y:p.y}:{x:0,y:0},P={x:s.x+off.x,y:s.y+off.y};return{a:Math.atan2(w.y-P.y,w.x-P.x),off}}
 function lineCards(core,a,n){const out=[];const o=core.aimOff?{x:core.x+core.aimOff.x,y:core.y+core.aimOff.y}:core;let c=layFirst(o,a);out.push(c);for(let i=1;i<n;i++){c=layFwd(c);out.push(c)}return out}
 const shipRect=s=>rectAt(s.x,s.y,s.a);
 // ship silhouette: an oval around the drawn ship, like the Asteroid's rock outline
@@ -251,15 +252,20 @@ async function resolveLanding(s,cs,by,beamed){ // s already positioned
 // ===== attacks =====
 async function playLine(cards,f,bad){if(AUTO)return;const tok=UI.rtok=(UI.rtok||0)+1;UI.replay=true;try{for(let i=0;i<cards.length;i++){if(UI.rtok!==tok)return;UI.flash={cards:cards.slice(0,i+1),f,t:Date.now(),bad:(bad!=null&&i===bad)?i:null};renderBoard();await wait(1000);if(UI.rtok!==tok)return;if(bad!=null&&i===bad)break}}finally{if(UI.rtok===tok)UI.replay=false}
  const t0=UI.flash&&UI.flash.t;setTimeout(()=>{if(UI.flash&&UI.flash.t===t0){UI.flash=null;renderBoard()}},bad!=null?1500:1250)}
-async function doAttack(s,kind,n,power,a){const f=s.f,chk=lineCheck(s,a,n,false,kind);const filler=lowestN(f,n-1,power);
+function revealPower(last,power,f){return new Promise(res=>{const p=fwdOf(last);UI.rev={r:last,c:power,f,up:false,t:Date.now()};UI.busy=true;render();
+ let done=false;const go=()=>{if(done)return;done=true;UI.onTap=null;setActions([]);UI.rev.up=true;UI.rev.t=Date.now();renderBoard();setMsg('Power '+val(power)+'.');setTimeout(()=>{UI.rev=null;renderBoard();res()},1700)};
+ UI.onTap=w=>{if(dist(w,{x:last.x,y:last.y})<0.85)go();else setMsg('Tap the glowing card at the end of the line to flip it.')};
+ setMsg('Your power card is face down at the end of the line. Tap it to reveal.');setActions([{l:'Reveal',c:'warn',fn:go}])})}
+async function doAttack(s,kind,n,power,a,fill){const f=s.f,chk=lineCheck(s,a,n,false,kind);const filler=(fill&&fill.length===n-1)?fill:lowestN(f,n-1,power);
  for(const c of filler)discard(f,c);discard(f,power);s.attacks++;render();await playLine(chk.cards,f);
+ if(AID&&!AUTO&&f===S.player&&kind==='off'&&!chk.pawn){const [rp,rq]=fwdEdge(chk.cards[chk.cards.length-1]);if(S.ships.some(t=>t.alive&&t.f!==f&&segPtDist(rp,rq,t)<=CORE))await revealPower(chk.cards[chk.cards.length-1],power,f)}
  if(chk.pawn){S.pawns=S.pawns.filter(p=>p!==chk.pawn);S.lost[chk.pawn.f]++;UI.boom={x:chk.pawn.x,y:chk.pawn.y,t:Date.now()};render();if(!AUTO)setTimeout(()=>{UI.boom=null;renderBoard()},1450);log(kind==='int'?'The freeze card lands on a M.I.N.E.Y.: both are removed.':'Direct hit! The M.I.N.E.Y. is destroyed.');return}
  const last=chk.cards[chk.cards.length-1];
  if(kind==='int'){const t=S.ships.find(t=>t.alive&&t.f!==f&&overlap(last,shipRect(t)));
   if(t){t.frozen={by:f,card:power};result('FROZEN','#3fe6ff',{x:t.x,y:t.y-0.35});if(t.cls==='Base'&&t.f==='C'&&val(power)>=11){S.noMine=f;log(`${sName(t)} is frozen by an ${val(power)}: no mining until ${NAME[f]}'s next turn.`)}else log(`${sName(t)} is frozen for a turn.`)}
   else{const ep=fwdOf(last);result('MISS','#ff5a6a',{x:ep.x,y:ep.y-0.15});S.cards.push({f,r:last,card:power,floating:true});S.disc[f]=S.disc[f].filter(c=>c!==power);log('The freeze misses and stays as a floating shield.')}return}
  const [p,q]=fwdEdge(last);const t=S.ships.find(t=>t.alive&&t.f!==f&&segPtDist(p,q,t)<=CORE);
- if(!t){const near=S.ships.find(t=>t.alive&&t.f!==f&&overlap(last,shipRect(t)));const ep=fwdOf(last);result(near?'OVERSHOT':'MISS','#ff5a6a',{x:ep.x,y:ep.y-0.15});log(near?`Overshot! The line runs past ${sName(near)}'s core. Miss.`:'Miss: the line falls short.');return}
+ if(!t){const near=S.ships.find(t=>t.alive&&t.f!==f&&overlap(last,shipRect(t)));const ep=fwdOf(last);result(near?'OVERSHOT':'MISS','#ff5a6a',{x:ep.x,y:ep.y-0.15});log(near?`Overshot! The line runs past ${sName(near)}'s core. Miss. Your power card stays hidden.`:'Miss: the line falls short. Your power card stays hidden.');return}
  if(t.core){t.core=false;S.lost[t.f]++;log(`A M.I.N.E.Y. on ${sName(t)}'s core absorbs the hit.`);return}
  if(f==='A'&&t.cls==='Base'&&t.f==='C'&&anchored(t)){const isa=S.hand.A.find(c=>c.t==='rune'&&c.k==='isa');
   if(isa&&(f!==S.player||AUTO?true:await askYes('Anchors Aweigh!','Your line reaches the anchored Prosperity. Cast Isa to sever it at once, with no duel?','Anchors Aweigh!','Duel instead'))){discard('A',isa);log('Anchors Aweigh!');return sever(t,'A')}}
@@ -389,7 +395,8 @@ function vbPoint(x,y){const pt=svg.createSVGPoint();pt.x=x;pt.y=y;const q=pt.mat
 function zoomTo(ns,x,y){const an=vbPoint(x,y);ZM.s=Math.max(1,Math.min(4,ns));applyView();const p2=vbPoint(x,y);ZM.cx+=an.x-p2.x;ZM.cy+=an.y-p2.y;applyView()}
 function zoomMid(f){const r=svg.getBoundingClientRect();zoomTo(ZM.s*f,r.left+r.width/2,r.top+r.height/2)}
 function panPx(dx,dy){const k=svg.getScreenCTM().a||1;ZM.cx-=dx/k;ZM.cy-=dy/k;applyView()}
-svg.addEventListener('pointerdown',ev=>{PTR.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+window.addEventListener('pointerup',ev=>{PTR.delete(ev.pointerId);if(!PTR.size){PINCHED=false;GEST=null}});window.addEventListener('pointercancel',ev=>{PTR.delete(ev.pointerId);if(!PTR.size){PINCHED=false;GEST=null}});
+svg.addEventListener('pointerdown',ev=>{if(ev.isPrimary){PTR.clear();PINCHED=false;GEST=null}PTR.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
  if(ev.pointerType==='mouse'&&ev.button!==0){PANM={x:ev.clientX,y:ev.clientY};svg.setPointerCapture(ev.pointerId);ev.stopImmediatePropagation();return}
  if(PTR.size>=2){const [a,b]=[...PTR.values()];GEST={d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};PINCHED=true;UI.down=false;hideLoupe();
   if(UI.aim){UI.aim.pv=null;UI.aim.a=null;renderBoard()}ev.stopImmediatePropagation();return}});
@@ -403,6 +410,26 @@ const endPtr=ev=>{PTR.delete(ev.pointerId);if(PANM){PANM=null;ev.stopImmediatePr
 svg.addEventListener('pointerup',endPtr);svg.addEventListener('pointercancel',endPtr);
 svg.addEventListener('contextmenu',e=>e.preventDefault());
 svg.addEventListener('wheel',ev=>{ev.preventDefault();if(ev.ctrlKey||ev.metaKey){zoomTo(ZM.s*Math.exp(-ev.deltaY*(ev.deltaMode?0.05:0.01)),ev.clientX,ev.clientY);return}const k=ev.deltaMode===1?16:1;let dx=ev.deltaX*k,dy=ev.deltaY*k;if(ev.shiftKey&&!dx){dx=dy;dy=0}panPx(-dx,-dy)},{passive:false});
+
+// ===== text loupe: press and hold on any instruction or text box =====
+(function(){const T=document.createElement('div');T.id='tloupe';T.innerHTML='<div class="tin"></div>';document.body.appendChild(T);const tin=T.firstChild;
+ const SEL='#coach,#msg,#actions,.hud,#ovHost,#tipHost';let root=null,timer=null,on=false,last=null,ptr=null,lastTxt=0;window.lastTxt=0;const M=2.2;
+ function show(ev){const r=root,rc=r.getBoundingClientRect();if(!on){tin.innerHTML='';const c=r.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+   const fx=getComputedStyle(r).position==='fixed';
+   if(fx){c.style.cssText+=';position:fixed;left:'+rc.left+'px;top:'+rc.top+'px;width:'+rc.width+'px;margin:0;transform:none;display:'+(getComputedStyle(r).display)}
+   else c.style.cssText+=';position:absolute;left:'+rc.left+'px;top:'+rc.top+'px;width:'+rc.width+'px;margin:0';
+   c.style.pointerEvents='none';tin.appendChild(c);
+   if(r.id==='ovHost'){c.style.position='absolute';c.style.inset='0'}
+   on=true}
+  const D=270,H=120;let lx=ev.clientX-D/2,ly=ev.clientY-H-46;if(ly<4)ly=ev.clientY+46;lx=Math.max(4,Math.min(innerWidth-D-4,lx));
+  T.style.left=lx+'px';T.style.top=ly+'px';T.style.display='block';
+  tin.style.transform=`translate(${D/2-ev.clientX*M}px,${H/2-ev.clientY*M}px) scale(${M})`}
+ function stop(){clearTimeout(timer);if(on)lastTxt=window.lastTxt=Date.now();on=false;root=null;T.style.display='none';tin.innerHTML=''}
+ document.addEventListener('pointerdown',ev=>{if(ev.target.closest&&ev.target.closest('#board,#hand,#bigCard'))return;const r=ev.target.closest&&ev.target.closest(SEL);if(!r)return;root=r;last=ev;clearTimeout(timer);timer=setTimeout(()=>{if(root&&last)show(last)},380)},true);
+ document.addEventListener('pointermove',ev=>{last=ev;if(on)show(ev)},true);
+ document.addEventListener('pointerup',stop,true);document.addEventListener('pointercancel',stop,true);
+ document.addEventListener('click',ev=>{if(Date.now()-lastTxt<500){ev.stopPropagation();ev.preventDefault()}},true);
+})();
 // ===== loupe: a magnifier bubble beside the finger while it is down on the board =====
 const loupe=document.createElement('div');loupe.id='loupe';loupe.innerHTML='<svg viewBox="0 0 1 1"></svg><i></i>';document.body.appendChild(loupe);
 const loupeSvg=loupe.firstChild;let loupeOn=false;
@@ -494,10 +521,12 @@ async function humanAttack(s){const f=s.f;const kind=await ask('Attack type?',[{
  tip(kind==='off'?'attack':'interference');const fire=fireOf(s);let n=fire;
  if(kind==='off'){const max=Math.min(fire,S.hand[f].length);n=await ask('How many cards will the line need? Judge it by eye.',[...Array(max)].map((_,i)=>({k:i+1,l:`${i+1}`,c:'pri'})).concat([{k:0,l:'Cancel'}]));if(!n)return}
  else if(S.hand[f].length<n){setMsg(`Interference needs ${n} cards.`);return}
- const pr=await pawnResponse(s,n);if(S.over)return;if(pr){const k=await ask(`${NAME[enemy(f)]} placed ${pr>1?pr+' pawns':'a pawn'}. Go ahead with the attack?`,[{k:'go',l:'Continue',c:'pri'},{k:0,l:'Cancel attack'}]);if(!k){render();return}}const pw=await pickCard('Pick your power card: the last card of the line. Its value is the attack power.',null,null,true);if(!pw)return;
+ const pr=await pawnResponse(s,n);if(S.over)return;if(pr){const k=await ask(`${NAME[enemy(f)]} placed ${pr>1?pr+' pawns':'a pawn'}. Go ahead with the attack?`,[{k:'go',l:'Continue',c:'pri'},{k:0,l:'Cancel attack'}]);if(!k){render();return}}let pw,fill=null;
+ if(AID&&kind==='off'){const picked=[];for(let i=0;i<n;i++){const last=i===n-1;const c=await pickCard(last?`Card ${i+1} of ${n}: the POWER card, laid last and face down. Its value is the attack power.`:`Card ${i+1} of ${n}: tap a card for the line.`,x=>!picked.includes(x),null,true);if(!c){UI.cardState=null;renderHand();return}picked.push(c)}pw=picked[n-1];fill=picked.slice(0,n-1)}
+ else{pw=await pickCard('Pick your power card: the last card of the line. Its value is the attack power.',null,null,true);if(!pw)return}
  const at=(a0,w)=>{const o=aimFromCore(s,n,w);s.aimOff=o.off;const c=lineCheck(s,o.a,n,false,kind);return{...c,kind:'line',f,a:o.a}};
- const a=await aim(`Press on the core where the first card starts, then drag to set the angle. Let go to fire.`,{core:1,pivot:()=>({x:s.x,y:s.y}),at,setN:kind==='off'?(k=>{n=k}):null},true);if(a==null)return;
- await doAttack(s,kind,n,pw,a)}
+ const a=await aim(`Press on the core where the first card starts, then drag to set the angle. Slide back into the core to re-aim. Let go to fire.`,{core:1,pivot:()=>({x:s.x,y:s.y}),at,setN:kind==='off'?(k=>{n=k}):null},true);if(a==null)return;
+ await doAttack(s,kind,n,pw,a,fill)}
 async function humanBeam(s){tip('beam');const f=s.f;const max=Math.min(SHIPS.Transport.tele+(s.raidho?1:0),S.hand[f].length);
  let n=await ask('Beam length: how many cards to lock on?',[...Array(max)].map((_,i)=>({k:i+1,l:`${i+1}`,c:'pri'})).concat([{k:0,l:'Cancel'}]));if(!n)return;
  const last=await pickCard('Pick the last beam card (13+ is needed to move the Asteroid).',null,lowestN(f,1)[0],true);if(!last)return;
@@ -524,8 +553,8 @@ async function humanRune(c){const f=S.player;if(S.turn!==f||UI.busy)return;
  UI.busy=true;UI.onCard=null;
  if(c.k==='fehu'){castRune(f,c);return idle()}
  const filt={raidho:s=>s.f===f,tiwaz:s=>s.f===f&&SHIPS[s.cls].fire>0,hagalaz:s=>s.f===f&&!s.core&&(S.lost[f]||S.reserves[f]),isa:s=>s.f!==f}[c.k];
- const pt=await tapPoint(`${RUNES[c.k]}: ${({raidho:'one ship gets +1 card length to move and attack this turn.',tiwaz:'one ship may attack one extra time.',hagalaz:'put a M.I.N.E.Y. on one of your ships\u2019 cores.',isa:'freeze an enemy ship for a turn.'})[c.k]} Tap a ${c.k==='isa'?'enemy':'friendly'} ship.`,w=>S.ships.some(s=>s.alive&&filt(s)&&circleRect(w,0,shipRect(s))),true);
- if(pt){const s=S.ships.find(s=>s.alive&&filt(s)&&circleRect(pt,0,shipRect(s)));castRune(f,c,s)}idle()}
+ const pt=await tapPoint(`${RUNES[c.k]}: ${({raidho:'one ship gets +1 card length to move and attack this turn.',tiwaz:'one ship may attack one extra time.',hagalaz:'put a M.I.N.E.Y. on one of your ships\u2019 cores.',isa:'freeze an enemy ship for a turn.'})[c.k]} Tap a ${c.k==='isa'?'enemy':'friendly'} ship.`,w=>S.ships.some(s=>s.alive&&filt(s)&&circleRect(w,0.3,shipRect(s))),true);
+ if(pt){const cand=S.ships.filter(s=>s.alive&&filt(s)&&circleRect(pt,0.3,shipRect(s))).sort((p,q)=>dist(p,pt)-dist(q,pt));castRune(f,c,cand[0])}idle()}
 function payUI(cost,title){return new Promise(res=>{const f=S.player,set=new Set();const tot=()=>[...set].reduce((a,id)=>a+val(S.hand[f].find(c=>c.id===id)),0);
  const upd=()=>{setMsg(`${title}: tap cards to pay ${cost} TU (runes count 14). Selected ${tot()}.`);setActions([{l:`Pay ${tot()}/${cost}`,c:'go',dis:tot()<cost,fn:()=>{UI.onCard=null;UI.cardState=null;for(const id of set)discard(f,S.hand[f].find(c=>c.id===id));res(true)}},{l:'Cancel',fn:()=>{UI.onCard=null;UI.cardState=null;res(false)}}]);renderHand()};
  UI.cardState=c=>set.has(c.id)?'sel':'';UI.onCard=c=>{set.has(c.id)?set.delete(c.id):set.add(c.id);upd()};upd()})}
@@ -583,7 +612,7 @@ function renderBoard(){if(!S){svg.innerHTML='';return}let o=`<defs><radialGradie
   ${s.core?pawnSvg(0,0.02,s.f,1.2):''}${anchored(s)?`<circle r="${CORE+0.06}" fill="none" stroke="#ffcf5a" stroke-width="0.03" stroke-dasharray="0.05 0.04"/>`:''}
   ${s.frozen?`<text y="0.1" text-anchor="middle" font-size="0.3" transform="rotate(${isWide()?90:0})">❄</text>`:''}${s.reorient?`<text y="-0.3" text-anchor="middle" font-size="0.19" font-weight="800" fill="#ffcf5a" style="paint-order:stroke" stroke="#000" stroke-width="0.03" transform="rotate(${isWide()?90:0})">reorienting</text>`:''}${s.wait?`<text y="-0.3" text-anchor="middle" font-size="0.2" font-weight="800" fill="#ffcf5a" style="paint-order:stroke" stroke="#000" stroke-width="0.03" transform="rotate(${isWide()?90:0})">arriving</text>`:''}</g>`}
  const pv=UI.aim&&UI.aim.pv;if(pv&&pv.blocker){const t=pv.blocker;o+=`<circle cx="${t.x}" cy="${t.y}" r="0.34" fill="#ff5a6a22" stroke="#ff5a6a" stroke-width="0.04" stroke-dasharray="0.08 0.06"/>`}
- if(pv&&pv.kind==='line'){if(AID)for(const c of pv.cards)o+=cardSvg(c,`assets/${pv.f||S.player}_back.jpg`,.3,pv.ok?'#ffcf5a':'#ff5a6a');const c0=pv.cards[0],a0=aftOf(c0),d=dir(c0.a),p=[-d[1],d[0]],len=0.36,tip={x:a0.x+d[0]*0.5,y:a0.y+d[1]*0.5},st={x:a0.x,y:a0.y},col=pv.ok?'#ffcf5a':'#ff5a6a';
+ if(pv&&pv.kind==='line'){if(AID&&!window.TUTNOOUT)for(const c of pv.cards)o+=cardSvg(c,`assets/${pv.f||S.player}_back.jpg`,.3,pv.ok?'#ffcf5a':'#ff5a6a');const c0=pv.cards[0],a0=aftOf(c0),d=dir(c0.a),p=[-d[1],d[0]],len=0.36,tip={x:a0.x+d[0]*0.5,y:a0.y+d[1]*0.5},st={x:a0.x,y:a0.y},col=pv.ok?'#ffcf5a':'#ff5a6a';
   o+=`<line x1="${st.x}" y1="${st.y}" x2="${tip.x}" y2="${tip.y}" stroke="${col}" stroke-width="0.04" stroke-linecap="round"/><polygon points="${tip.x+d[0]*0.1},${tip.y+d[1]*0.1} ${tip.x+p[0]*0.07},${tip.y+p[1]*0.07} ${tip.x-p[0]*0.07},${tip.y-p[1]*0.07}" fill="${col}"/>`}
  else if(pv){const col=!pv.ok?'#ff5a6a':pv.warn?'#ffb020':'#2fe0a0';for(const c of pv.cards)o+=cardSvg(c,`assets/${S.player}_back.jpg`,.55,col);
     if(pv.kind==='ship'){o+=cardSvg(pv.cards[0],`assets/${pv.ship.f}_card_${pv.ship.cls}.jpg`,.6,col)}
@@ -591,6 +620,7 @@ function renderBoard(){if(!S){svg.innerHTML='';return}let o=`<defs><radialGradie
  if(UI.res&&Date.now()-UI.res.t<1900){const r=UI.res;o+=`<text x="${r.x}" y="${r.y}" text-anchor="middle" font-size="0.26" font-weight="900" fill="${r.col}" style="paint-order:stroke" stroke="#000" stroke-width="0.035" transform="rotate(${isWide()?90:0} ${r.x} ${r.y})">${r.text}</text>`}
  if(UI.boom&&Date.now()-UI.boom.t<1400){const b=UI.boom;o+=`<circle cx="${b.x}" cy="${b.y}" r="0.12" fill="#ffcf5a55" stroke="#ffcf5a" stroke-width="0.03"><animate attributeName="r" from="0.05" to="0.45" dur="0.9s" fill="freeze"/><animate attributeName="opacity" from="1" to="0" dur="1.3s" fill="freeze"/></circle><text x="${b.x}" y="${b.y-0.22}" text-anchor="middle" font-size="0.22" font-weight="900" fill="#ffcf5a" style="paint-order:stroke" stroke="#000" stroke-width="0.03">PAWN DESTROYED</text>`}
  if(UI.flash&&Date.now()-UI.flash.t<1200){const fl=UI.flash;fl.cards.forEach((c,j)=>{o+=cardSvg(c,`assets/${fl.f}_back.jpg`,.5,fl.bad===j?'#ff5a6a':'#ffcf5a')});const [p,q]=fwdEdge(fl.cards[fl.cards.length-1]);o+=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${fl.bad!=null?'#ff5a6a':'#ffcf5a'}" stroke-width="0.05"/>`;if(fl.bad!=null){const bc=fl.cards[fl.bad],bp=fwdOf(bc);o+=`<text x="${bp.x}" y="${bp.y-0.1}" text-anchor="middle" font-size="0.26" font-weight="900" fill="#ff5a6a" style="paint-order:stroke" stroke="#000" stroke-width="0.035" transform="rotate(${isWide()?90:0} ${bp.x} ${bp.y})">BLOCKED</text>`}}
+ if(UI.rev){const v=UI.rev;o+=cardSvg(v.r,v.up?cardImg(v.c):`assets/${v.f}_back.jpg`,1,'#ffcf5a');const pp=fwdOf(v.r);if(!v.up)o+=`<circle cx="${v.r.x}" cy="${v.r.y}" r=".55" fill="none" stroke="#ffcf5a" stroke-width=".06"><animate attributeName="r" values=".5;.8;.5" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle>`;else o+=`<text x="${v.r.x}" y="${v.r.y-.7}" text-anchor="middle" font-size=".5" font-weight="900" fill="#ffcf5a" stroke="#000" stroke-width=".05" style="paint-order:stroke" transform="rotate(${isWide()?90:0} ${v.r.x} ${v.r.y-.7})">${val(v.c)}</text>`}
  const W2=isWide();applyView();
  svg.innerHTML=`<g id="world" transform="${W2?'translate(0,6) rotate(-90)':''}">${o}</g>`}
 function renderHand(){if(AUTO||!S)return;const f=S.player;document.getElementById('hand').innerHTML=S.hand[f].map(c=>{const st=UI.cardState?UI.cardState(c):'';return `<div class="card ${st}" data-id="${c.id}" style="background-image:url(${cardImg(c)})"><span class="v">${cardLabel(c)}</span></div>`}).join('')}
