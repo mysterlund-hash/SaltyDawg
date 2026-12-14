@@ -22,7 +22,7 @@ header{padding:max(8px,env(safe-area-inset-top)) 10px 6px;display:flex;align-ite
 #zoomBtns{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:5}#zoomBtns button{width:44px;height:44px;padding:0;border-radius:12px;background:#1a1736cc;border:1px solid var(--line);color:var(--ink);font:700 22px system-ui;touch-action:manipulation}#zoomBtns #zLbl{font-size:13px}
 #intro{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 40%,#1b1540 0%,#0a0817 60%,#05040c 100%);overflow:hidden;color:#f1d9a6;font-family:Georgia,'Times New Roman',serif}
 #intro .st{position:absolute;border-radius:50%;background:#fff;animation:tw 4s ease-in-out infinite}@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
-#intro .crawl{position:absolute;left:50%;top:100%;width:min(86vw,560px);transform:translateX(-50%);text-align:center;font-size:clamp(19px,4.6vw,26px);line-height:1.6;letter-spacing:.04em;animation:crawl 100s linear forwards;text-shadow:0 0 14px #ffb54a55}
+#intro .crawl{position:absolute;left:50%;top:100%;width:min(86vw,560px);transform:translateX(-50%);text-align:center;font-size:clamp(19px,4.6vw,26px);line-height:1.6;letter-spacing:.04em;animation:crawl 60s linear forwards;text-shadow:0 0 14px #ffb54a55}
 #intro .crawl h1{font:700 clamp(34px,10vw,64px)/1 system-ui,sans-serif;letter-spacing:.35em;margin:0 0 .15em;color:#fff;text-shadow:0 0 22px #ff4fd8aa,0 0 30px #3fe6ffaa}
 #intro .crawl .sub{font:600 13px system-ui,sans-serif;letter-spacing:.22em;color:#9aa;margin-bottom:2.4em}
 #intro .crawl p{margin:0 0 1.5em}#intro .crawl .C{color:#ff4fd8}#intro .crawl .A{color:#3fe6ff}#intro .crawl .fate{font-size:1.15em;color:#fff;margin-top:2em}
@@ -643,19 +643,16 @@ function introThen(go){if(/uitest|autotest/.test(location.hash)){go();return}
  const el=document.createElement('div');el.id='intro';let st='';for(let i=0;i<90;i++){const z=Math.random()*2+.6;st+=`<i class="st" style="left:${Math.random()*100}%;top:${Math.random()*100}%;width:${z}px;height:${z}px;animation-delay:${(Math.random()*4).toFixed(2)}s"></i>`}
  el.innerHTML=st+`<div class="crawl"><h1>W.A.K.E.</h1><div class="sub">WIDE AREA KINETIC ENVIRONMENT</div>
  <div class="tag C">TEL-CORP SECTOR CONTROL</div>
- <p class="corp">Alert. You are approaching Sector 75.</p>
- <p class="corp">The asteroids here are direct remnants of the Giant, and contain some of the largest Triberium crystal veins found in decades.</p>
- <p class="corp">Triberium crystals power every ship, every home, every breath. The Giant left these riches for humanity, and they are yours by right. Keep them from the insurgents who would leave us in the cold dark. Triberium may even carry us to a new world.</p>
- <p class="corp">If you are here to enlist with TEL-CORP, you may commence your simulation training now.</p>
- <p class="corp">If you are here to sightsee, or for any other reason, it is highly recommended that you fly around the perimeter. Just follow the glowing M.I.N.E.Y. drones.</p>
- <div class="tag A glitch">&#9608;&#9619; SIGNAL INTERCEPTED &#9619;&#9608;</div>
- <p class="sig">Pilot, ignore the drones.</p>
- <p class="sig">This rock is one of many we fight over, again and again. It is a piece of something that was alive, a mind the size of a world. It spoke to us in runes that mirrored our own ancient language, and it gave us gifts.</p>
- <p class="sig">TEL-CORP wants to own those gifts and use them for its own hunger, for greed and power. That road leads to another Schism, and there may be no coming back from this one.</p>
- <p class="sig">Time to do what is right, Drifter. No more floating. Learn to bleed a living thing dry for them, or ride the Wakes with us and save humanity, or let fate decide for you.</p>
+ <p class="corp">Welcome, recruit. You are approaching Sector 75.</p>
+ <p class="corp">The asteroids here are direct remnants of the Giant, and hold the largest Triberium crystal veins found in decades.</p>
+ <p class="corp">Triberium powers every ship, every home, every breath. The Giant left these riches for humanity, and they are yours by right.</p>
+ <p class="corp">The insurgents of A.S.A.L.T. are coming to take them and leave us in the cold dark. Not on our watch.</p>
+ <p class="corp">You were chosen because you are brave enough to stand between them and everything we love. Every great pilot started exactly where you are now.</p>
+ <p class="corp">Fly proud. Fly together. Hold the rock, protect your Base, and send the insurgents home.</p>
+ <p class="corp">Commence your simulation training now.</p>
 </div><div class="hint">DRAG TO SCRUB</div><button id="introSkip">Skip</button>`;
  document.body.appendChild(el);let done=false;const end=()=>{if(done)return;done=true;el.style.transition='opacity .5s';el.style.opacity='0';setTimeout(()=>{el.remove();go()},520)};
- const crawl=el.querySelector('.crawl'),DUR=100000,anim=()=>crawl.getAnimations()[0];let dragY=null,t0=0;
+ const crawl=el.querySelector('.crawl'),DUR=60000,anim=()=>crawl.getAnimations()[0];let dragY=null,t0=0;
  el.addEventListener('pointerdown',e=>{if(e.target.id==='introSkip')return;const a=anim();if(!a)return;a.pause();dragY=e.clientY;t0=a.currentTime;try{el.setPointerCapture(e.pointerId)}catch(_){}});
  el.addEventListener('pointermove',e=>{if(dragY==null)return;const a=anim();if(!a)return;const dist=crawl.offsetHeight+innerHeight;a.currentTime=Math.max(0,Math.min(DUR-5,t0+(dragY-e.clientY)/dist*DUR))});
  const rel=()=>{if(dragY==null)return;dragY=null;const a=anim();if(a)a.play()};el.addEventListener('pointerup',rel);el.addEventListener('pointercancel',rel);
@@ -828,6 +825,7 @@ async function tutBoot(){
   const t0=window.lastTxt||0,tm=document.getElementById('tm');const iv=setInterval(()=>{if((window.lastTxt||0)>t0){tm.disabled=false;tm.textContent='Got it. Continue'}},200);
   tm.onclick=()=>{clearInterval(iv);closeOverlay();res()};document.getElementById('tms').onclick=tm.onclick});
  await new Promise(res=>{overlay(`<h2 style="font-size:30px;line-height:1.15">Nice. Remember the magnifier.</h2><p style="font-size:22px;line-height:1.35">Any time you cannot read something, press and hold it. I will remind you when it helps.</p><div class="row"><button class="pri" id="tm2" style="font-size:22px;padding:12px 22px">Next</button></div>`);document.getElementById('tm2').onclick=()=>{closeOverlay();res()}});
+ await new Promise(r=>introThen(r));
  await new Promise(res=>{overlay(`<h2>W.A.K.E. Training</h2><p>A short guided game for first timers. You fly <b>TEL-CORP</b> and learn the board, moving, anchoring, attacking, beaming, defending with pawns, runes and the hand limit. About 10 minutes.</p><div class="row"><button class="pri" id="tb">Begin training</button></div><p class="small" style="text-align:center"><a href="javascript:void(0)" id="tskip" style="color:#9a93c9">Skip to the full game</a></p>`);
   document.getElementById('tb').onclick=()=>{closeOverlay();res()};document.getElementById('tskip').onclick=()=>{location.href=FULLURL}});
  await runTutorial();
