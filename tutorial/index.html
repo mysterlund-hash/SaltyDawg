@@ -797,7 +797,7 @@ async function runTutorial(){
  if(!base.alive){}else{
  TUT.ovsubs=[[/Shield|Escalate|Take the hit|duel/i,'<b>Duel!</b> The attacker’s power is low. Add a card to your shield total to beat it. Ties go to the defender.']];
  const pw=aiPower('A');const a=Math.atan2(base.y-corsair.y,base.x-corsair.x);
- await doAttack(corsair,'off',2,pw,a);render();tutReset();}
+ {const ck=lineCheck(corsair,a,2,false,'off');if(ck&&!ck.ok&&/pawn/.test(ck.why||'')){corsair.attacks++;log('A.S.A.L.T. attack is blocked: a M.I.N.E.Y. is on the line.');render();tutReset();await coachNext('<b>Blocked!</b> Your pawn sits on the Corsair’s line, so the attack cannot be laid and the turn is wasted. A pawn on the line stops an attack. A pawn on a core absorbs the next hit instead.')}else{await doAttack(corsair,'off',2,pw,a);render();tutReset()}}}
  endOfTurn('A');S.turn='C';S.round++;
  await coachNext('That is the defender’s toolkit: pawns on the line or on the core, and in a duel you may also spend cards as shields. Now one last turn.');
  // turn 2: rune + discard
