@@ -819,7 +819,7 @@ async function runTutorial(){
  await new Promise(res=>{overlay(`<h2>Training complete</h2><p>You can set up, move and anchor, attack, beam, defend with pawns, cast a rune and manage your hand. The real game adds the A.S.A.L.T. side, the first anchor countdown, and a smart opponent.</p><div class="row"><button class="pri" id="tfull">Play the full game</button><button id="tagain">Train again</button></div>`);
   document.getElementById('tfull').onclick=()=>{location.href=FULLURL};document.getElementById('tagain').onclick=()=>location.reload()});
 }
-const FULLURL=/github\.io$/.test(location.hostname)?'../':'https://claude.ai/artifact/HpRjKtUKfXL3H1wxQYkGCA';
+const FULLURL=/github\.io$/.test(location.hostname)?'../play/':'https://claude.ai/artifact/HpRjKtUKfXL3H1wxQYkGCA';
 
 /* ambient pad: generated, no files */
 (function(){let ac=null,master=null,bus=null,on=true,started=false,t0=0,tw=null,pill=null;
