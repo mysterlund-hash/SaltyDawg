@@ -726,7 +726,6 @@ async function tutHalfPawn(){
  const r=await new Promise(res=>{setMsg('Pawn 2 of 2: tap anywhere on your shaded half, or tap one of your ships to guard its core.');setActions([]);
   UI.onDrag=w=>{UI.ghostPawn={...w,ok:spot(w)};renderBoard()};
   UI.onTap=w=>{const own=S.ships.find(x=>x.alive&&x.f==='C'&&circleRect(w,0,shipRect(x)));
-   if(own&&own.cls==='Base'){setMsg('Save the Prosperity for later: pick another ship, or a spot on your half.');return}
    if(own){UI.onTap=null;UI.onDrag=null;UI.ghostPawn=null;res({core:own})}
    else if(spot(w)){UI.onTap=null;UI.onDrag=null;UI.ghostPawn=null;res({p:w})}
    else{UI.ghostPawn={...w,ok:false};renderBoard();setMsg('Place it on your shaded half, clear of ships, pawns and the Asteroid.')}}});
@@ -760,7 +759,7 @@ async function runTutorial(){
  await tutAstPawn();window.TUTRING=null;render();
  S.pawns.push({x:5.0,y:5.6,f:'A'});S.reserves.A=0;render();
  window.TUTZONE={x:0.03,y:0.03,w:5.94,h:4.44};render();
- coachSet('<b>Pawn 2: your half.</b> Your other pawn goes anywhere on your own half of the board (the shaded top), clear of ships and other pawns. Or tap one of your ships to put the pawn on its <b>core</b> as a shield that absorbs the next hit.');
+ coachSet('<b>Pawn 2: your half.</b> Your other pawn goes anywhere on your own half of the board (the shaded top), clear of ships and other pawns. Or tap one of your ships, even the Prosperity, to put the pawn on its <b>core</b> as a shield that absorbs the next hit.');
  await tutHalfPawn();window.TUTZONE=null;render();
  await coachNext('Pawns placed. A.S.A.L.T. has placed theirs too. Now your first turn.');
  // turn 1
@@ -813,7 +812,7 @@ async function runTutorial(){
  // A's turn: defense
  S.turn='A';startOfTurn('A');render();
  await coachNext('Now A.S.A.L.T. is about to attack your Prosperity with its <b>Corsair</b>. When an enemy <b>declares an attack</b>, you get to <b>respond with pawns</b> before the line is laid.');
- TUT.subs=[[/declares an attack/,'<b>Defense.</b> The red ring shows the attack’s reach. Tap a clear spot on the line to place a pawn that <b>blocks</b> it, or tap your <b>Prosperity</b> to put a pawn on its <b>core</b> so it absorbs the next hit. Place one, then press <b>Done</b>.']];
+ TUT.subs=[[/declares an attack/,()=>base.core?'<b>Defense.</b> The red ring shows the attack’s reach. Your Prosperity already has a <b>core pawn</b> from setup, so it will absorb the hit. You can also tap a clear spot on the line to place a pawn that <b>blocks</b> it. Press <b>Done</b> when ready.':'<b>Defense.</b> The red ring shows the attack’s reach. Tap a clear spot on the line to place a pawn that <b>blocks</b> it, or tap your <b>Prosperity</b> to put a pawn on its <b>core</b> so it absorbs the next hit. Place one, then press <b>Done</b>.']];
  await pawnResponse(corsair,2);tutReset();
  if(!base.alive){}else{
  TUT.ovsubs=[[/Shield|Escalate|Take the hit|duel/i,'<b>Duel!</b> The attacker’s power is low. Add a card to your shield total to beat it. Ties go to the defender.']];
