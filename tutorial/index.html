@@ -606,6 +606,7 @@ function renderBoard(){if(!S){svg.innerHTML='';return}let o=`<defs><radialGradie
   else{o+=cardSvg(c.r,`assets/${c.f}_back.jpg`,.75,col);o+=`<g transform="translate(${c.r.x},${c.r.y}) rotate(${deg(c.r.a)})" pointer-events="none"><rect x="${-W/2}" y="${-L/2}" width="${W}" height="${L}" rx="${RC}" fill="url(#haz${c.f})" stroke="${col}" stroke-width="0.04" stroke-dasharray="0.09 0.05"/></g>`}}
  for(const p of S.pawns)o+=pawnSvg(p.x,p.y,p.f);
  if(UI.ghostPawn){const g=UI.ghostPawn;o+=`<circle cx="${g.x}" cy="${g.y}" r="${PR+0.04}" fill="none" stroke="${g.ok?'#2fe0a0':'#ff5a6a'}" stroke-width="0.025"/><g opacity=".6">${pawnSvg(g.x,g.y,S.player)}</g>`}
+ if(window.TUTRING){const z=window.TUTRING;o+=`<circle cx="${z.x}" cy="${z.y}" r="${z.r}" fill="#ffcf5a14" stroke="#ffcf5a" stroke-width=".05" stroke-dasharray=".14 .09"/>`}
  if(window.TUTZONE){const z=window.TUTZONE;o+=`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx=".08" fill="#ffcf5a18" stroke="#ffcf5a" stroke-width=".035" stroke-dasharray=".12 .08"/>`}
  if(window.TUTHINT){for(const s of window.TUTHINT()){const up=s.y<1.1,ay=up?s.y+0.95:s.y-0.95,d=up?-1:1;o+=`<circle cx="${s.x}" cy="${s.y}" r=".62" fill="none" stroke="#ffcf5a" stroke-width=".07"><animate attributeName="r" values=".6;.78;.6" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.35;1" dur="1.6s" repeatCount="indefinite"/></circle><g><polygon points="${s.x-.3},${ay-.3*d} ${s.x+.3},${ay-.3*d} ${s.x},${ay+.28*d}" fill="#ffcf5a" stroke="#000" stroke-width=".03"/><animateTransform attributeName="transform" type="translate" values="0 0;0 ${.2*d};0 0" dur="1.6s" repeatCount="indefinite"/></g>`}}
  if(UI.reach)o+=`<circle cx="${UI.reach.x}" cy="${UI.reach.y}" r="${UI.reach.r}" fill="#ff5a6a12" stroke="#ff5a6a" stroke-width=".03" stroke-dasharray=".12 .08"/>`;
@@ -666,17 +667,22 @@ function startScreen(){S=null;UI={};document.getElementById('hand').innerHTML=''
  document.getElementById('pickC').onclick=()=>{lockStart();chitResult('C')};document.getElementById('pickA').onclick=()=>{lockStart();chitResult('A')};
  document.getElementById('flip').onclick=ev=>{lockStart();const res=rnd()<.5?'C':'A',el=document.getElementById('chit');let n=0;const iv=setInterval(()=>{n++;el.style.backgroundImage=`url(assets/chit_${n%2?'A':'C'}.jpg)`;el.style.transform=`rotateY(${n*180}deg)`;if(n>=7){clearInterval(iv);el.style.backgroundImage=`url(assets/chit_${res}.jpg)`;setTimeout(()=>chitResult(res),500)}},160)}}
 function chitResult(f){setup(f);render();overlay(`<h2 style="font-size:20px;line-height:1.3">${f==='C'?'You are working for':'You are fighting for'}<br><span class="${f}">${f==='C'?'the Triberium Extraction Logistics Corporation':'the Agents for Space Autonomy and the Liberation of Terra'}</span> <span style="white-space:nowrap">(${NAME[f]})</span></h2><p>${f==='C'?'Anchor your Prosperity to the Asteroid within 5 turns and mine your way to 6 crystals. A.S.A.L.T. will hunt you.':'Stop TEL-CORP from drilling. Sever their anchor, destroy their ships, and claim 6 crystals for the Giant.'}</p>
- <p class="small">First, place 2 opening pawns on your half of the board (one may touch the Asteroid).</p><div class="row"><button class="pri" id="pp">Place pawns</button><button id="sk">Skip</button></div>`);
- document.getElementById('pp').onclick=()=>{closeOverlay();placePawns(2)};document.getElementById('sk').onclick=()=>{closeOverlay();beginMatch()}}
+ <p class="small">First, each side places 2 opening pawns, taking turns, second player first. Yours go on your half of the board or on one of your ships' cores. One may touch the Asteroid.</p><div class="row"><button class="pri" id="pp">Place pawns</button><button id="sk">Skip</button></div>`);
+ document.getElementById('pp').onclick=()=>{closeOverlay();placePawns(2)};document.getElementById('sk').onclick=()=>{closeOverlay();aiPawn(S.ai);aiPawn(S.ai);beginMatch()}}
 function pawnSpot(w,astUsed){const d=dist(w,S.ast),half=home(S.player)==='bottom'?w.y>BH/2:w.y<BH/2;let p={x:w.x,y:w.y},onAst=false;
  if(!astUsed&&d<AR+0.55){const u=d||1;p={x:S.ast.x+(w.x-S.ast.x)/u*(AR+PR),y:S.ast.y+(w.y-S.ast.y)/u*(AR+PR)};onAst=true}
  const ok=p.x>PR&&p.x<BW-PR&&p.y>PR&&p.y<BH-PR&&(onAst||half)&&dist(p,S.ast)>=AR+PR-0.01&&!S.ships.some(s=>circleRect(p,PR,shipRect(s)))&&!S.pawns.some(q=>dist(q,p)<PR*2);let why='';if(!ok){if(astUsed&&d<AR+0.55&&!half)why='Only one opening pawn may touch the Asteroid, and you already placed it. Put this one on your own half.';else if(!(onAst||half))why='Too far. Opening pawns go on your own half'+(astUsed?'.':' (one may touch the Asteroid).');else if(dist(p,S.ast)<AR+PR-0.01)why='That is on the Asteroid rock. Tap beside it.';else if(S.ships.some(s=>circleRect(p,PR,shipRect(s))))why='A ship is in the way. Pick a clear spot.';else if(S.pawns.some(q=>dist(q,p)<PR*2))why='Another pawn is already there. Pick a clear spot.';else why='Keep the pawn inside the board.'}return{p,ok,onAst,why}}
-async function placePawns(n){let astUsed=false;for(let i=0;i<n;i++){
- const r=await new Promise(res=>{setMsg(`Pawn ${i+1} of ${n}: tap your half${astUsed?'':', or near the Asteroid to snap onto its rock and drag around it'}. Let go to place.`);setActions([]);
+function aiPawn(f){let k=0,g=0;while(k<1&&g++<200){const x=0.4+rnd()*5.2,y=home(f)==='top'?1.5+rnd()*2.8:4.7+rnd()*2.8,w={x,y};if(S.ships.some(s=>circleRect(w,PR+.1,shipRect(s)))||dist(w,S.ast)<AR+.2||S.pawns.some(q=>dist(q,w)<PR*3))continue;S.pawns.push({x,y,f});S.reserves[f]--;k++}}
+async function placePawns(n){let astUsed=false,done=0;const order=S.player==='C'?['A','C','A','C']:['C','A','C','A'];
+ for(const who of order){if(who!==S.player){aiPawn(S.ai);log(NAME[S.ai]+' places an opening M.I.N.E.Y.');render();await wait(AUTO?0:700);continue}
+ const i=done;
+ const r=await new Promise(res=>{setMsg(`Pawn ${i+1} of ${n}: tap your half${astUsed?'':', or near the Asteroid to snap onto its rock and drag around it'}. Or tap one of your ships to guard its core. Let go to place.`);setActions([]);
   UI.onDrag=w=>{const sp=pawnSpot(w,astUsed);UI.ghostPawn={...sp.p,ok:sp.ok};renderBoard()};
-  UI.onTap=w=>{const sp=pawnSpot(w,astUsed);if(sp.ok){UI.onTap=null;UI.onDrag=null;UI.ghostPawn=null;res(sp)}else{UI.ghostPawn={...sp.p,ok:false};renderBoard();setMsg(sp.why||'Not there.')}}});
- if(r.onAst)astUsed=true;S.pawns.push({x:r.p.x,y:r.p.y,f:S.player});S.reserves[S.player]--;render()}beginMatch()}
-function beginMatch(){const f=S.ai;let k=0;while(k<2){const x=0.4+rnd()*5.2,y=home(f)==='top'?1.5+rnd()*2.8:4.7+rnd()*2.8,w={x,y};if(S.ships.some(s=>circleRect(w,PR+.1,shipRect(s)))||dist(w,S.ast)<AR+.2)continue;S.pawns.push({x,y,f});S.reserves[f]--;k++}
+  UI.onTap=w=>{const own=S.ships.find(x=>x.alive&&x.f===S.player&&!x.core&&circleRect(w,0,shipRect(x)));if(own){UI.onTap=null;UI.onDrag=null;UI.ghostPawn=null;res({core:own});return}const sp=pawnSpot(w,astUsed);if(sp.ok){UI.onTap=null;UI.onDrag=null;UI.ghostPawn=null;res(sp)}else{UI.ghostPawn={...sp.p,ok:false};renderBoard();setMsg(sp.why||'Not there.')}}});
+ if(r.core){r.core.core=true;S.reserves[S.player]--;log(`${NAME[S.player]} guards ${sName(r.core)}'s core with a M.I.N.E.Y.`)}else{if(r.onAst)astUsed=true;S.pawns.push({x:r.p.x,y:r.p.y,f:S.player});S.reserves[S.player]--}
+ done++;render()}
+ beginMatch()}
+function beginMatch(){
  log('The match begins. TEL-CORP moves first.');render();gameLoop()}
 // ===== TRAINING MODE =====
 const TUT={sel:null,allow:null,cardFilter:null,subs:[]};
@@ -709,12 +715,23 @@ function tutReset(){TUT.base=null;TUT.hint=null;TUT.sel=null;TUT.allow=null;TUT.
 const C=()=>S.ships,sh=(f,cls)=>S.ships.find(s=>s.f===f&&s.cls===cls);
 function ovTextWatch(){new MutationObserver(()=>{const t=document.getElementById('ovHost').textContent;for(const [re,say] of TUT.ovsubs||[])if(re.test(t)){coachSet(say);return}}).observe(document.getElementById('ovHost'),{childList:true,subtree:true,characterData:true})}
 ovTextWatch();
-async function tutPawns(n){const zone=window.TUTZONE;for(let i=0;i<n;i++){
- const p=await new Promise(res=>{setMsg(`Pawn ${i+1} of ${n}: tap inside the gold dashed zone.`);setActions([]);
-  const spot=w=>{const ok=w.x>=zone.x&&w.x<=zone.x+zone.w&&w.y>=zone.y&&w.y<=zone.y+zone.h&&!S.ships.some(s=>circleRect(w,PR,shipRect(s)))&&!S.pawns.some(q=>dist(q,w)<PR*2);return ok};
+async function tutAstPawn(){const A=S.ast;
+ const snap=w=>{const dx=w.x-A.x,dy=w.y-A.y,d=Math.hypot(dx,dy)||1;if(d>AR+0.8)return null;const p={x:A.x+dx/d*(AR+PR),y:A.y+dy/d*(AR+PR)};const top=p.y<A.y-0.2;const ok=!top&&p.x>PR&&p.x<BW-PR&&p.y>PR&&p.y<BH-PR&&!S.ships.some(s=>circleRect(p,PR,shipRect(s)))&&!S.pawns.some(q=>dist(q,p)<PR*2);return{p,ok,top}};
+ const p=await new Promise(res=>{setMsg('Pawn 1 of 2: tap near the Asteroid, or drag around its edge to choose a spot. Let go to place.');setActions([]);
+  UI.onDrag=w=>{const r=snap(w);UI.ghostPawn=r?{...r.p,ok:r.ok}:null;renderBoard()};
+  UI.onTap=w=>{const r=snap(w);if(r&&r.ok){UI.onTap=null;UI.onDrag=null;UI.ghostPawn=null;res(r.p)}else{UI.ghostPawn=r?{...r.p,ok:false}:null;renderBoard();setMsg(r&&r.top?'Keep the top of the rock clear: your Base lands there in a moment. Pick another spot around the edge.':'Tap close to the Asteroid, in a clear spot.')}}});
+ S.pawns.push({x:p.x,y:p.y,f:'C'});S.reserves.C--;render()}
+async function tutHalfPawn(){
+ const spot=w=>w.x>PR&&w.x<BW-PR&&w.y>PR&&w.y<BH/2-PR&&dist(w,S.ast)>=AR+PR&&!S.ships.some(s=>circleRect(w,PR,shipRect(s)))&&!S.pawns.some(q=>dist(q,w)<PR*2);
+ const r=await new Promise(res=>{setMsg('Pawn 2 of 2: tap anywhere on your shaded half, or tap one of your ships to guard its core.');setActions([]);
   UI.onDrag=w=>{UI.ghostPawn={...w,ok:spot(w)};renderBoard()};
-  UI.onTap=w=>{if(spot(w)){UI.onTap=null;UI.onDrag=null;UI.ghostPawn=null;res(w)}else{UI.ghostPawn={...w,ok:false};renderBoard();setMsg('Place it inside the gold dashed zone, clear of ships and other pawns.')}}});
- S.pawns.push({x:p.x,y:p.y,f:'C'});S.reserves.C--;render()}}
+  UI.onTap=w=>{const own=S.ships.find(x=>x.alive&&x.f==='C'&&circleRect(w,0,shipRect(x)));
+   if(own&&own.cls==='Base'){setMsg('Save the Prosperity for later: pick another ship, or a spot on your half.');return}
+   if(own){UI.onTap=null;UI.onDrag=null;UI.ghostPawn=null;res({core:own})}
+   else if(spot(w)){UI.onTap=null;UI.onDrag=null;UI.ghostPawn=null;res({p:w})}
+   else{UI.ghostPawn={...w,ok:false};renderBoard();setMsg('Place it on your shaded half, clear of ships, pawns and the Asteroid.')}}});
+ if(r.core){r.core.core=true;S.reserves.C--;log('TEL-CORP guards '+sName(r.core)+'’s core with a M.I.N.E.Y.')}else{S.pawns.push({x:r.p.x,y:r.p.y,f:'C'});S.reserves.C--}
+ render()}
 async function runTutorial(){
  let x=11;rnd=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return((x>>>0)%1e9)/1e9};
  setup('C');const dn=Math.PI/2,up=-Math.PI/2;
@@ -736,11 +753,15 @@ async function runTutorial(){
  await coachNext('Your <b>cards</b> are at the bottom. They are your moves, your attacks and your shields. <b>Hold a card</b> to see it big. You draw 4 each turn, up to a hand of 12.');
  // 2 pawns
  lesson(2,'Opening pawns');
- window.TUTZONE={x:3.6,y:0.5,w:1.0,h:2.2};render();
- await coachNext('Before the first turn, each side places <b>2 pawns</b> (M.I.N.E.Y. drones). Pawns block enemy lines. Place yours in the <b>gold dashed zone</b>. In a real game they go anywhere on your half, and one may touch the Asteroid.');
- coachSet('Tap twice inside the gold zone to place your 2 pawns.');
- await tutPawns(2);window.TUTZONE=null;render();
- S.pawns.push({x:0.8,y:6.2,f:'A'},{x:5.0,y:5.6,f:'A'});S.reserves.A=0;render();
+ await coachNext('Before the first turn, each side places <b>2 pawns</b> (M.I.N.E.Y. drones), taking turns. A.S.A.L.T. is the second player, so it places first. Pawns block enemy lines and can absorb hits.');
+ S.pawns.push({x:0.8,y:6.2,f:'A'});render();
+ window.TUTRING={x:S.ast.x,y:S.ast.y,r:0.95};render();
+ coachSet('<b>Pawn 1: the Asteroid.</b> One pawn may touch the Asteroid, anywhere around its edge, as long as no pawn is already there and it stays clear of obstacles. Put it where it helps you: beside the rock it can guard your Base’s landing or block A.S.A.L.T.’s approach. Tap near the rock.');
+ await tutAstPawn();window.TUTRING=null;render();
+ S.pawns.push({x:5.0,y:5.6,f:'A'});S.reserves.A=0;render();
+ window.TUTZONE={x:0.03,y:0.03,w:5.94,h:4.44};render();
+ coachSet('<b>Pawn 2: your half.</b> Your other pawn goes anywhere on your own half of the board (the shaded top), clear of ships and other pawns. Or tap one of your ships to put the pawn on its <b>core</b> as a shield that absorbs the next hit.');
+ await tutHalfPawn();window.TUTZONE=null;render();
  await coachNext('Pawns placed. A.S.A.L.T. has placed theirs too. Now your first turn.');
  // turn 1
  startOfTurn('C');render();
