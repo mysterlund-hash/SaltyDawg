@@ -822,18 +822,21 @@ async function runTutorial(){
 const FULLURL=/github\.io$/.test(location.hostname)?'../':'https://claude.ai/artifact/HpRjKtUKfXL3H1wxQYkGCA';
 
 /* ambient pad: generated, no files */
-(function(){let ac=null,master=null,on=true,started=false;
+(function(){let ac=null,master=null,bus=null,on=true,started=false,t0=0,tw=null,pill=null;
+function prog(){const el=document.getElementById('intro');if(el&&!t0)t0=Date.now();if(!el)return t0?-1:0;return Math.min(1,(Date.now()-t0)/60000)}
+function twinkle(){if(!ac||!on||ac.state!=='running')return;const pr=prog(),pp=pr<0?0.12:0.2+0.65*pr;if(Math.random()>pp)return;const n=[784,880,988,1175,1319,1568,1760][Math.floor(Math.random()*7)],t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=n;const v=pr<0?0.04:0.04+0.08*pr;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+0.03);g.gain.exponentialRampToValueAtTime(0.0005,t+2.4);o.connect(g);g.connect(bus);o.start(t);o.stop(t+2.6)}
 function build(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();master=ac.createGain();master.gain.value=0;
 const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;lp.Q.value=0.7;
 const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=0.05;lg.gain.value=350;lfo.connect(lg);lg.connect(lp.frequency);lfo.start();
 const dl=ac.createDelay(1.5);dl.delayTime.value=0.9;const fb=ac.createGain();fb.gain.value=0.45;dl.connect(fb);fb.connect(dl);
-lp.connect(master);lp.connect(dl);dl.connect(master);master.connect(ac.destination);
+lp.connect(master);lp.connect(dl);dl.connect(master);master.connect(ac.destination);bus=ac.createGain();bus.gain.value=1;bus.connect(master);bus.connect(dl);
 const chords=[[55,82.4,110,164.8],[43.65,65.4,87.3,130.8],[49,73.4,98,146.8],[55,82.4,110,130.8]];
 const oscs=[];[0,1,2,3].forEach(i=>{[-4,4].forEach(d=>{const o=ac.createOscillator();o.type=i<2?'sine':'triangle';o.frequency.value=chords[0][i];o.detune.value=d;const g=ac.createGain();g.gain.value=i<2?0.16:0.07;o.connect(g);g.connect(lp);o.start();oscs.push([o,i])})});
 let k=0;setInterval(()=>{k=(k+1)%chords.length;const t=ac.currentTime;oscs.forEach(([o,i])=>{o.frequency.cancelScheduledValues(t);o.frequency.setTargetAtTime(chords[k][i],t,3.5)})},14000);
 }catch(e){ac=null}}
-function level(){if(!ac||!master)return;master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(on?0.5:0,ac.currentTime,0.8)}
-function start(){if(!started){started=true;build()}if(ac&&ac.state==='suspended')ac.resume();level()}
+function level(){if(!ac||!master)return;const pr=prog(),v=!on?0:pr<0?0.4:0.12+0.4*pr;master.gain.setTargetAtTime(v,ac.currentTime,pr<0?1.5:2.5);if(pill&&started&&ac.state==='running'){pill.remove();pill=null}}
+function start(){if(!started){started=true;build();tw=setInterval(twinkle,350);setInterval(level,1500)}if(ac&&ac.state==='suspended')ac.resume();level()}
+new MutationObserver(()=>{const el=document.getElementById('intro');if(el&&!pill&&!started){pill=document.createElement('div');pill.textContent='Tap for sound';pill.style.cssText='position:fixed;top:14px;right:14px;z-index:99999;padding:10px 18px;border-radius:20px;background:#1d1744;border:1px solid #ffcf5a;color:#ffcf5a;font:800 16px system-ui;letter-spacing:.05em';document.body.appendChild(pill)}if(el&&!t0)t0=Date.now()}).observe(document.body,{childList:true});
 ['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,start,{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on)ac.resume()});
 const b=document.getElementById('cSnd');b.onclick=e=>{e.stopPropagation();on=!on;b.textContent=on?'Sound: on':'Sound: off';if(on)start();else level()};
