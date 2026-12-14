@@ -413,8 +413,8 @@ svg.addEventListener('wheel',ev=>{ev.preventDefault();if(ev.ctrlKey||ev.metaKey)
 
 // ===== text loupe: press and hold on any instruction or text box =====
 (function(){const T=document.createElement('div');T.id='tloupe';T.innerHTML='<div class="tin"></div>';document.body.appendChild(T);const tin=T.firstChild;
- const SEL='#coach,#msg,#actions,.hud,#ovHost,#tipHost';let root=null,timer=null,on=false,last=null,ptr=null,lastTxt=0;window.lastTxt=0;const M=2.2;
- function show(ev){const r=root,rc=r.getBoundingClientRect();if(!on){tin.innerHTML='';const c=r.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+ const SEL='#coach,#msg,#actions,.hud,#ovHost,.tip';let root=null,timer=null,on=false,last=null,ptr=null,lastTxt=0,lastMove=Date.now();window.lastTxt=0;const M=2.2;
+ function show(ev){lastMove=Date.now();const r=root,rc=r.getBoundingClientRect();if(!on){{const fc=r.firstElementChild?r.firstElementChild.getBoundingClientRect():null;if(!r.isConnected||((rc.width<4||rc.height<4)&&(!fc||fc.width<4||fc.height<4))){stop();return}}tin.innerHTML='';const c=r.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
    const fx=getComputedStyle(r).position==='fixed';
    if(fx){c.style.cssText+=';position:fixed;left:'+rc.left+'px;top:'+rc.top+'px;width:'+rc.width+'px;margin:0;transform:none;display:'+(getComputedStyle(r).display)}
    else c.style.cssText+=';position:absolute;left:'+rc.left+'px;top:'+rc.top+'px;width:'+rc.width+'px;margin:0';
@@ -426,8 +426,8 @@ svg.addEventListener('wheel',ev=>{ev.preventDefault();if(ev.ctrlKey||ev.metaKey)
   tin.style.transform=`translate(${D/2-ev.clientX*M}px,${H/2-ev.clientY*M}px) scale(${M})`}
  function stop(){clearTimeout(timer);if(on)lastTxt=window.lastTxt=Date.now();on=false;root=null;T.style.display='none';tin.innerHTML=''}
  document.addEventListener('pointerdown',ev=>{if(ev.target.closest&&ev.target.closest('#board,#hand,#bigCard'))return;const r=ev.target.closest&&ev.target.closest(SEL);if(!r)return;root=r;last=ev;clearTimeout(timer);timer=setTimeout(()=>{if(root&&last)show(last)},380)},true);
- document.addEventListener('pointermove',ev=>{last=ev;if(on)show(ev)},true);
- document.addEventListener('pointerup',stop,true);document.addEventListener('pointercancel',stop,true);
+ document.addEventListener('pointermove',ev=>{last=ev;lastMove=Date.now();if(on)show(ev)},true);
+ document.addEventListener('pointerup',stop,true);document.addEventListener('pointercancel',stop,true);['touchend','touchcancel','mouseup','dragstart','contextmenu','scroll'].forEach(e=>document.addEventListener(e,stop,true));window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);setInterval(()=>{if(on&&(Date.now()-lastMove>6000||!root||!root.isConnected))stop()},700);
  document.addEventListener('click',ev=>{if(Date.now()-lastTxt<500){ev.stopPropagation();ev.preventDefault()}},true);
 })();
 // ===== loupe: a magnifier bubble beside the finger while it is down on the board =====
