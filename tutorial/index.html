@@ -667,9 +667,9 @@ function introThen(go){if(/uitest|autotest/.test(location.hash)){go();return}
  cb.addEventListener('pointerdown',e=>e.stopPropagation());
  cb.onclick=e=>{e.stopPropagation();cdSet(!cdGet(),true)};
  const wr=document.createElement('div');wr.id='cdWarn';wr.innerHTML='<div class="box"><h2>TEL-CORP terminal. Incoming signal.</h2><p>A.S.A.L.T. transmissions are inbound and may scramble the text on your screen. Cyber Defense (CD) locks onto the signal and holds the text steady. Tap CD in the upper left to turn it on or off. Turn it off to let the raw feed through.</p><button class="go" id="cdGo">Continue</button></div>';
- el.appendChild(wr);const crawl0=el.querySelector('.crawl');crawl0.style.animationPlayState='paused';
+ if(window.NOCD){cb.remove();document.body.classList.remove('rawfeed')}else{el.appendChild(wr);const crawl0=el.querySelector('.crawl');crawl0.style.animationPlayState='paused';
  wr.addEventListener('pointerdown',e=>e.stopPropagation());wr.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
- wr.querySelector('#cdGo').onclick=()=>{wr.remove();crawl0.style.animationPlayState=''};
+ wr.querySelector('#cdGo').onclick=()=>{wr.remove();crawl0.style.animationPlayState=''};}
  let done=false;const end=()=>{if(done)return;done=true;el.style.transition='opacity .5s';el.style.opacity='0';setTimeout(()=>{el.remove();go()},520)};
  const crawl=el.querySelector('.crawl'),DUR=60000,anim=()=>crawl.getAnimations()[0];let dragY=null,t0=0;
  el.addEventListener('pointerdown',e=>{if(e.target.id==='introSkip')return;const a=anim();if(!a)return;a.pause();el.classList.add('scrub');dragY=e.clientY;t0=a.currentTime;try{el.setPointerCapture(e.pointerId)}catch(_){}});
@@ -927,6 +927,7 @@ document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidd
 const b=document.getElementById('cSnd');b.onclick=e=>{e.stopPropagation();on=!on;b.textContent=on?'Sound: on':'Sound: off';if(on)start();else level()};
 })();
 async function tutBoot(){
+ window.NOCD=true;{const st=document.createElement('style');st.textContent='#cdStack,#cdBtn{display:none!important}';document.head.appendChild(st);const cs=document.getElementById('cdStack');if(cs)cs.remove()}
  await new Promise(r=>introThen(r));
  await new Promise(res=>{overlay(`<h2 style="font-size:30px;line-height:1.15">Magnifier</h2><p style="font-size:24px;line-height:1.35"><b>Press and hold</b> on any text to make it big.</p><p style="font-size:24px;line-height:1.35;border:2px dashed #ffcf5a;border-radius:12px;padding:12px">Try it now: press and hold on this box.</p><p style="font-size:20px;line-height:1.35">It works on every message, button and instruction, and on the board too.</p><div class="row"><button class="pri" id="tm" disabled style="font-size:22px;padding:12px 22px">Continue</button><button id="tms" style="font-size:18px">Skip</button></div>`);
   const t0=window.lastTxt||0,tm=document.getElementById('tm');const iv=setInterval(()=>{if((window.lastTxt||0)>t0){tm.disabled=false;tm.textContent='Got it. Continue'}},200);

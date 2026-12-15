@@ -667,9 +667,9 @@ function introThen(go){if(/uitest|autotest/.test(location.hash)){go();return}
  cb.addEventListener('pointerdown',e=>e.stopPropagation());
  cb.onclick=e=>{e.stopPropagation();cdSet(!cdGet(),true)};
  const wr=document.createElement('div');wr.id='cdWarn';wr.innerHTML='<div class="box"><h2>TEL-CORP terminal. Incoming signal.</h2><p>A.S.A.L.T. transmissions are inbound and may scramble the text on your screen. Cyber Defense (CD) locks onto the signal and holds the text steady. Tap CD in the upper left to turn it on or off. Turn it off to let the raw feed through.</p><button class="go" id="cdGo">Continue</button></div>';
- el.appendChild(wr);const crawl0=el.querySelector('.crawl');crawl0.style.animationPlayState='paused';
+ if(window.NOCD){cb.remove();document.body.classList.remove('rawfeed')}else{el.appendChild(wr);const crawl0=el.querySelector('.crawl');crawl0.style.animationPlayState='paused';
  wr.addEventListener('pointerdown',e=>e.stopPropagation());wr.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
- wr.querySelector('#cdGo').onclick=()=>{wr.remove();crawl0.style.animationPlayState=''};
+ wr.querySelector('#cdGo').onclick=()=>{wr.remove();crawl0.style.animationPlayState=''};}
  let done=false;const end=()=>{if(done)return;done=true;el.style.transition='opacity .5s';el.style.opacity='0';setTimeout(()=>{el.remove();go()},520)};
  const crawl=el.querySelector('.crawl'),DUR=100000,anim=()=>crawl.getAnimations()[0];let dragY=null,t0=0;
  el.addEventListener('pointerdown',e=>{if(e.target.id==='introSkip')return;const a=anim();if(!a)return;a.pause();el.classList.add('scrub');dragY=e.clientY;t0=a.currentTime;try{el.setPointerCapture(e.pointerId)}catch(_){}});
