@@ -469,7 +469,7 @@ const TIPS={select:'<b>Your ship.</b> Each ship may move once and attack once, i
  anchor:'<b>Anchored.</b> TEL-CORP mines 2 crystals each turn it stays anchored (1 if both Bases anchor). Only Isa or an attack severs it; a Cutter can pull it loose. The Galleon may sail off the rock by choice.',
  beam:'<b>Beam.</b> Lock on with a straight line from the Transport’s core, then re-lay the same cards in a new direction to place the ship. An anchored enemy Base is pulled 1 card length instead. A last card of 13+ can push or pull the Asteroid.',
  interference:'<b>Interference.</b> Lays your full Fire. If any part of the last card lands on the ship, it is frozen: no moving, half fire. A 11+ freeze on a Base stops its mining. A miss stays as a floating shield.',
- rune_fehu:'<b>Rune: Fehu.</b> Draw 4. Tap it in your hand to cast.',rune_uruz:'<b>Rune: Uruz.</b> Worth 17 when played in a duel.',
+ rune_fehu:'<b>Rune: Fehu.</b> Draw 4. Tap it in your hand to cast.',rune_uruz:'<b>Rune: Uruz.</b> In a duel, play it as your card. Any Rune counts as 14, and Uruz adds 3 more, so it counts as 17.',
  rune_raidho:'<b>Rune: Raidho.</b> One ship gets +1 card length to move and attack this turn.',rune_hagalaz:'<b>Rune: Hagalaz.</b> Put a M.I.N.E.Y. on one of your ships’ cores.',
  rune_tiwaz:'<b>Rune: Tiwaz.</b> One ship may attack one extra time.',rune_isa:''};
 let seen={};try{seen=JSON.parse(localStorage.getItem('wakeTips2')||'{}')}catch(e){}
@@ -556,7 +556,7 @@ async function humanPawn(s){const f=s.f;const pt=await tapPoint('Tap the ship (c
 async function humanMine(s){const f=s.f;const pt=await tapPoint('Tap a spot on this move’s wake for the mine.',w=>s.lastWake.some(c=>S.cards.includes(c)&&circleRect(w,0,c.r)),true);if(!pt)return;
  const c=await pickCard('Discard any card to drop the mine.',null,lowestN(f,1)[0],true);if(!c)return;discard(f,c);S.reserves[f]--;s.mined=true;S.pawns.push({x:pt.x,y:pt.y,f});log('Mine dropped in the wake.')}
 async function humanRune(c){const f=S.player;if(S.turn!==f||UI.busy)return;
- if(c.k==='uruz'){setMsg('Uruz is played from your hand during a duel, worth 17.');return}
+ if(c.k==='uruz'){setMsg('Uruz, Strength. In a duel, play it as your card. Any Rune counts as 14, and Uruz adds 3 more, so it counts as 17.');return}
  if(c.k==='isa'&&f==='A'){setMsg('Anchors Aweigh! is offered when your attack line reaches the anchored Prosperity.');return}
  UI.busy=true;UI.onCard=null;
  if(c.k==='fehu'){castRune(f,c);return idle()}
