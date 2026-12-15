@@ -215,8 +215,18 @@ async function duel(o){let atk=o.power,def=0;tip('duel');
   const addA=await respond(o.atkF,needA,'atk',o,atk,def);
   if(!addA)return false;atk+=addA;log(`${NAME[o.atkF]} escalates: total ${atk} vs ${def}.`)}
  return true}
+function lsAvail(f){return S.deck[f].some(c=>c.t==='rune')||S.disc[f].some(c=>c.t==='rune')||!!window.TUTLS}
+function lastStand(f,o,pref){o.ls=o.ls||{};o.ls[f]=true;let c=null;
+ if(pref)c=S.deck[f].find(k=>k.t==='rune'&&k.k===pref)||S.disc[f].find(k=>k.t==='rune'&&k.k===pref);
+ if(!c)c=[...S.deck[f]].reverse().find(k=>k.t==='rune');if(!c)c=S.disc[f].find(k=>k.t==='rune');
+ if(!c&&pref)c={t:'rune',k:pref,f,id:f+'ls'+pref};if(!c)return null;
+ S.deck[f]=S.deck[f].filter(k=>k!==c);S.disc[f]=S.disc[f].filter(k=>k!==c);S.hand[f].push(c);o.lsCard=c;log(`${NAME[f]} calls a Last Stand and draws a rune.`);return c}
 async function respond(f,need,role,o,atk,def){if(f!==S.player||AUTO)return aiRespond(f,need,role,o);return humanRespond(f,need,role,o,atk,def)}
-function aiRespond(f,need,role,o){const h=S.hand[f].slice().sort((a,b)=>val(a,1)-val(b,1));if(need<=0)need=1;
+function aiRespond(f,need,role,o){if(need<=0)need=1;
+ if(role==='def'&&!(o.ls&&o.ls[f])&&S.hand[f].reduce((a,c)=>a+val(c,1),0)<need&&lsAvail(f)){const c=lastStand(f,o);
+  if(c&&c.k==='hagalaz'&&o.target&&(S.lost[f]||S.reserves[f])){discard(f,c);if(S.lost[f]>0)S.lost[f]--;else S.reserves[f]--;S.lost[f]++;log(`${NAME[f]} casts Hagalaz: a M.I.N.E.Y. absorbs it.`);return'pawn'}
+  if(c&&c.k==='fehu')castRune(f,c)}
+ const h=S.hand[f].slice().sort((a,b)=>val(a,1)-val(b,1));
  if(role==='def'&&o.pawnOk&&S.reserves[f]>0&&(o.important||rnd()<.35)&&!(h.find(c=>val(c,1)>=need)&&rnd()<.6)){S.reserves[f]--;S.lost[f]++;log(`${NAME[f]} launches a M.I.N.E.Y. to absorb it.`);return'pawn'}
  const budget=role==='def'?(o.important?99:24):(o.important?26:16);
  if(rnd()<(role==='def'?.08:.15))return 0;
@@ -573,18 +583,23 @@ async function humanRebuild(){if(await payUI(10,'Rebuild a pawn')){S.lost[S.play
 function humanRespond(f,need,role,o,atk,def){return new Promise(res=>{const set=new Set();const tot=()=>[...set].reduce((a,id)=>a+val(S.hand[f].find(c=>c.id===id),1),0);
  const title=role==='def'?(o.atkF?`${o.label}`:o.label):`${o.label}: they shielded`;
  const fin=v=>{UI.onCard=null;UI.cardState=null;closeOverlay();renderHand();res(v)};
- const upd=()=>{const t=tot();overlay(`<h2>${title}</h2><div class="tot"><span class="${o.atkF||'A'}">${atk}</span><span class="small">vs</span><span class="${o.defF}">${def}${role==='def'&&t?' + '+t:''}${role==='atk'&&t?'':''}</span></div>
+ const upd=()=>{const t=tot(),hv=S.hand[f].reduce((a,c)=>a+val(c,1),0),used=!!(o.ls&&o.ls[f]),lc=used&&o.lsCard&&S.hand[f].includes(o.lsCard)?o.lsCard:null,canLS=role==='def'&&!used&&hv<need&&lsAvail(f),pwr=lc&&lc.k==='fehu'?'Cast Fehu: draw 4':(lc&&lc.k==='hagalaz'&&o.target&&(S.lost[f]||S.reserves[f]))?'Cast Hagalaz: M.I.N.E.Y. absorbs it':'';overlay(`<h2>${title}</h2><div class="tot"><span class="${o.atkF||'A'}">${atk}</span><span class="small">vs</span><span class="${o.defF}">${def}${role==='def'&&t?' + '+t:''}${role==='atk'&&t?'':''}</span></div>
   ${role==='atk'?`<p class="small">Your attack total ${atk}${t?' + '+t:''}. Add cards worth ${need}+ to stay in, or stop and lose the duel.</p>`:`<p class="small">${o.atkF?'Shield':'Defend'} with cards adding up to ${need}+${o.tiesDef?' (ties go to you)':' (ties go to the attacker)'}. Tap cards in your hand.</p>`}
-  <div class="row"><button class="go" id="ok" ${t>=need?'':'disabled'}>${role==='def'?'Shield':'Escalate'} with ${t}</button>${role==='def'&&o.pawnOk&&S.reserves[f]>0&&def===0?'<button id="pw">Pawn absorbs it</button>':''}<button class="warn" id="no">${role==='def'?'Take the hit':'Stop'}</button></div>`,true);
+  <p class="small">Cards left in your hand: ${S.hand[f].length} (worth ${hv} in total).${hv<need?' Nothing left that can reach it.':''}</p>
+  ${canLS?`<p class="small" style="color:#ffcf5a">Your whole hand can't reach ${need}. Call a <b>Last Stand</b> to draw one rune into your hand.</p>`:''}${lc?`<p class="small" style="color:#ffcf5a">Last Stand drew ${RUNES[lc.k]}. Tap it to add ${val(lc,1)}${pwr?', or use its power':''}.</p>`:''}
+  <div class="row"><button class="go" id="ok" ${t>=need?'':'disabled'}>${role==='def'?'Shield':'Escalate'} with ${t}</button>${role==='def'&&o.pawnOk&&S.reserves[f]>0&&def===0?'<button id="pw">Pawn absorbs it</button>':''}${canLS?'<button class="pri" id="ls">Last Stand</button>':''}${pwr?`<button class="pri" id="lsp">${pwr}</button>`:''}<button class="warn" id="no">${role==='def'?'Take the hit':'Stop'}</button></div>`,true);
   document.getElementById('ok').onclick=()=>{for(const id of set)discard(f,S.hand[f].find(c=>c.id===id));fin(t)};
   const pw=document.getElementById('pw');if(pw)pw.onclick=()=>{S.reserves[f]--;S.lost[f]++;log('You launch a M.I.N.E.Y. to absorb it.');fin('pawn')};
-  document.getElementById('no').onclick=()=>fin(0);renderHand()};
- UI.cardState=c=>set.has(c.id)?'sel':'';UI.onCard=c=>{set.has(c.id)?set.delete(c.id):set.add(c.id);upd()};upd()})}
+  document.getElementById('no').onclick=()=>fin(0);renderHeader();
+  const ls=document.getElementById('ls');if(ls)ls.onclick=()=>{lastStand(f,o,window.TUTLS);upd()};
+  const lp=document.getElementById('lsp');if(lp)lp.onclick=()=>{set.delete(lc.id);if(lc.k==='fehu'){castRune(f,lc);upd()}else{discard(f,lc);if(S.lost[f]>0)S.lost[f]--;else S.reserves[f]--;S.lost[f]++;log('Hagalaz: a M.I.N.E.Y. absorbs the hit.');fin('pawn')}};
+  renderHand()};
+ UI.cardState=c=>set.has(c.id)?'sel':(o.lsCard&&c===o.lsCard&&S.hand[f].includes(c)?'sug':'');UI.onCard=c=>{set.has(c.id)?set.delete(c.id):set.add(c.id);upd()};upd()})}
 function openRules(){overlay(`<h2>How to play</h2>
 <p><b>Goal:</b> ${WIN} crystals first, or wipe out the enemy fleet. TEL-CORP must anchor its Prosperity within ${COUNTDOWN} turns.</p>
 <p><b>Turn:</b> your old wakes clear, draw ${DRAW} (hand limit ${HANDMAX}). Each ship may move once and attack once, in any order (Steward and Corvette attack twice).</p>
 <p><b>Move:</b> choose how many cards (up to Move), pick each card yourself. The first card's back edge sits on the core; then FWD (end to end) or YAW (overlap and angle). The first card can go FWD (straight ahead) or TACK (plot a course around the core). Land the ship the same way. Touching an enemy wake makes that card attack you; touching a pawn stops you; ramming a ship is a 12 attack on you, the Asteroid a 13.</p>
-<p><b>Attack:</b> declare cards (up to Fire), pick the power card, aim one straight line. Hit only if the far edge of the last card touches the target core; short or overshot misses. Duels run on running totals; ties to the attacker. A hit on an anchored Base severs it (pushed back 3, A.S.A.L.T. +1).</p>
+<p><b>Attack:</b> declare cards (up to Fire), pick the power card, aim one straight line. Hit only if the far edge of the last card touches the target core; short or overshot misses. Duels run on running totals; ties to the attacker. If your whole hand can't reach the total, call a Last Stand (once per attack): draw one rune into your hand, then use its power or its value (14, Uruz 17). A hit on an anchored Base severs it (pushed back 3, A.S.A.L.T. +1).</p>
 <p><b>Interference:</b> full Fire line; the last card landing on a ship freezes it (no move, half fire). 11+ on a Base stops its mining. A miss stays as a floating shield.</p>
 <p><b>Transport:</b> beam a ship up to 3 card lengths (a Base beamed onto the Asteroid must reorient and anchors on its next turn); pull an anchored enemy Base 1 length (A.S.A.L.T. scores 1 if TEL-CORP can't re-anchor next turn); with a 13+ last card, push or pull the Asteroid 1 length.</p>
 <p><b>Crystals:</b> TEL-CORP mines 2 per turn anchored (1 if both Bases anchor). A.S.A.L.T. earns 1 per kill, per sever, and per TEL-CORP turn not drilling from turn 3; 2 if the countdown is missed.</p>
