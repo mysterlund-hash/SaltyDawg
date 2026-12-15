@@ -17,7 +17,7 @@ header{padding:max(8px,env(safe-area-inset-top)) 10px 6px;display:flex;align-ite
 .pip.on{opacity:1;background:currentColor;box-shadow:0 0 6px currentColor}
 .hud{text-align:right;font-size:13px;color:#c4bfe6;line-height:1.3;font-weight:600}.hud .turn{font-size:16px;font-weight:800}
 #boardWrap{flex:1;position:relative;min-height:0}
-#aidBtn{font:800 11px system-ui!important;line-height:1.1}#aidBtn.on{background:#3a2f7a!important;border-color:#ffcf5a!important;color:#ffcf5a!important}#sndBtn{font:800 11px system-ui!important;line-height:1.1}#sndBtn.on{background:#3a2f7a!important;border-color:#ffcf5a!important;color:#ffcf5a!important}#toast{position:absolute;left:10px;right:62px;bottom:10px;z-index:6;background:#16122bee;border:1px solid #ffcf5a;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35;color:var(--ink);display:none}
+#aidBtn{font:800 11px system-ui!important;line-height:1.1}#aidBtn.on{background:#3a2f7a!important;border-color:#ffcf5a!important;color:#ffcf5a!important}#sndBtn{font:800 11px system-ui!important;line-height:1.1}#cdStack{font:800 11px system-ui!important;line-height:1.1;color:#9ff6ff!important;border-color:#3fe6ff!important}#cdStack.off{color:#ffb54a!important;border-color:#ffb54a!important}#sndBtn.on{background:#3a2f7a!important;border-color:#ffcf5a!important;color:#ffcf5a!important}#toast{position:absolute;left:10px;right:62px;bottom:10px;z-index:6;background:#16122bee;border:1px solid #ffcf5a;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35;color:var(--ink);display:none}
 #sbH,#sbV{position:absolute;z-index:4;background:#ffffff14;border-radius:6px;display:none;touch-action:none}#sbH{left:8px;right:64px;bottom:2px;height:12px}#sbV{top:8px;bottom:64px;right:2px;width:12px}#sbH i,#sbV i{position:absolute;background:#a99cffcc;border-radius:6px;cursor:grab}#sbH i{top:0;bottom:0}#sbV i{left:0;right:0}
 #zoomBtns{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:5}#zoomBtns button{width:44px;height:44px;padding:0;border-radius:12px;background:#1a1736cc;border:1px solid var(--line);color:var(--ink);font:700 22px system-ui;touch-action:manipulation}#zoomBtns #zLbl{font-size:13px}
 #intro{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 40%,#1b1540 0%,#0a0817 60%,#05040c 100%);overflow:hidden;color:#f1d9a6;font-family:Georgia,'Times New Roman',serif}
@@ -82,7 +82,7 @@ button:disabled{opacity:.35}button.pri{background:#3a2f7a;border-color:#6d5fd0}b
   <div class="score"><div class="srow C"><b>TEL-CORP</b><div class="pips" id="pipsC"></div><div class="cnt" id="cntC"></div></div><div class="srow A"><b>A.S.A.L.T.</b><div class="pips" id="pipsA"></div><div class="cnt" id="cntA"></div></div></div>
   <div class="hud"><div class="turn" id="turnLbl">W.A.K.E.</div><div id="cdLbl"></div><div id="resLbl"></div></div>
  </header>
- <div id="boardWrap"><svg id="board" viewBox="-0.15 -0.15 6.3 9.3" preserveAspectRatio="xMidYMid meet"></svg><div id="zoomBtns"><button id="aidBtn" aria-label="Aim aid">AIM<br>AID</button><button id="sndBtn" aria-label="Sound">SOUND<br>ON</button><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">&minus;</button><button id="zReset" aria-label="Reset zoom"><span id="zLbl">1x</span></button></div><div id="bigCard"><small>Tap to close</small></div><div id="sbH"><i></i></div><div id="sbV"><i></i></div><div id="toast"></div><div id="tipHost"></div><div id="ovHost"></div></div>
+ <div id="boardWrap"><svg id="board" viewBox="-0.15 -0.15 6.3 9.3" preserveAspectRatio="xMidYMid meet"></svg><div id="zoomBtns"><button id="aidBtn" aria-label="Aim aid">AIM<br>AID</button><button id="sndBtn" aria-label="Sound">SOUND<br>ON</button><button id="cdStack" aria-label="Cyber Defense">CD<br>ON</button><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">&minus;</button><button id="zReset" aria-label="Reset zoom"><span id="zLbl">1x</span></button></div><div id="bigCard"><small>Tap to close</small></div><div id="sbH"><i></i></div><div id="sbV"><i></i></div><div id="toast"></div><div id="tipHost"></div><div id="ovHost"></div></div>
  <div id="msg">Welcome, operator.</div>
  <div id="actions"></div>
  <div id="hand"></div>
@@ -661,11 +661,10 @@ function introThen(go){if(/uitest|autotest/.test(location.hash)){go();return}
  <p class="corp">Commence your simulation training now.</p>
 </div><div class="hint">DRAG TO SCRUB</div><button id="introSkip">Skip</button>`;
  document.body.appendChild(el);
- const cdGet=()=>{try{return localStorage.getItem('wakeCD')!=='0'}catch(_){return true}};
- const cdApply=on=>{document.body.classList.toggle('rawfeed',!on);cb.textContent=on?'CD ON':'CD OFF';cb.classList.toggle('off',!on);cb.setAttribute('aria-pressed',on)};
+ const cdApply=on=>cdSet(on,false);
  const cb=document.createElement('button');cb.id='cdBtn';cb.type='button';el.appendChild(cb);cdApply(cdGet());
  cb.addEventListener('pointerdown',e=>e.stopPropagation());
- cb.onclick=e=>{e.stopPropagation();const on=!cdGet();try{localStorage.setItem('wakeCD',on?'1':'0')}catch(_){}cdApply(on)};
+ cb.onclick=e=>{e.stopPropagation();cdSet(!cdGet(),true)};
  const wr=document.createElement('div');wr.id='cdWarn';wr.innerHTML='<div class="box"><h2>TEL-CORP terminal. Incoming signal.</h2><p>A.S.A.L.T. transmissions are inbound and may scramble the text on your screen. Cyber Defense (CD) locks onto the signal and holds the text steady. Tap CD in the upper left to turn it on or off. Turn it off to let the raw feed through.</p><button class="go" id="cdGo">Continue</button></div>';
  el.appendChild(wr);const crawl0=el.querySelector('.crawl');crawl0.style.animationPlayState='paused';
  wr.addEventListener('pointerdown',e=>e.stopPropagation());wr.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
@@ -702,6 +701,9 @@ async function placePawns(n){let astUsed=false,done=0;const order=S.player==='C'
  beginMatch()}
 function beginMatch(){
  log('The match begins. TEL-CORP moves first.');render();gameLoop()}
+window.cdSet=function(on,save){if(save){try{localStorage.setItem('wakeCD',on?'1':'0')}catch(_){}}document.body.classList.toggle('rawfeed',!on);const ib=document.getElementById('cdBtn');if(ib){ib.textContent=on?'CD ON':'CD OFF';ib.classList.toggle('off',!on);ib.setAttribute('aria-pressed',on)}const sb=document.getElementById('cdStack');if(sb){sb.innerHTML=on?'CD<br>ON':'CD<br>OFF';sb.classList.toggle('off',!on)}};
+window.cdGet=function(){try{return localStorage.getItem('wakeCD')!=='0'}catch(_){return true}};
+(function(){const sb=document.getElementById('cdStack');if(!sb)return;cdSet(cdGet(),false);sb.addEventListener('click',e=>{e.stopPropagation();const on=!cdGet();cdSet(on,true);if(typeof toast==='function')toast(on?'Cyber Defense on. Signal steady.':'Cyber Defense off. Raw feed.')})})();
 (function(){setTimeout(()=>{const btn=document.getElementById('sndBtn');if(!btn)return;if(window.TUTSND){btn.style.display='none';return}
 let ac=null,master=null,bus=null,on=true,started=false,aud=null;try{on=localStorage.getItem('wakeSnd')!=='0'}catch(e){}
 const label=()=>{btn.innerHTML=on?'SOUND<br>ON':'SOUND<br>OFF';btn.classList.toggle('on',on)};label();
