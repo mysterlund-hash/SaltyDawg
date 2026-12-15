@@ -28,9 +28,17 @@ header{padding:max(8px,env(safe-area-inset-top)) 10px 6px;display:flex;align-ite
 #intro .crawl p{margin:0 0 1.5em}#intro .crawl .C{color:#ff4fd8}#intro .crawl .A{color:#3fe6ff}#intro .crawl .fate{font-size:1.15em;color:#fff;margin-top:2em}
 #intro .tag{font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.3em;margin:2.2em 0 1em}#intro .tag.C{color:#ff4fd8}#intro .tag.A{color:#3fe6ff;margin-top:3.2em}
 #intro .corp{font-family:ui-monospace,Menlo,monospace;font-size:.82em;color:#ffd7f3;letter-spacing:.06em;text-shadow:0 0 10px #ff4fd855}
-#intro .sig{font-family:ui-monospace,Menlo,monospace;font-size:.82em;color:#9ff6ff;letter-spacing:.06em;text-shadow:0 0 10px #3fe6ff88,2px 0 #ff2a6a55,-2px 0 #3fe6ff55;animation:gl 3.2s steps(1) infinite}
+#intro .sig{font-family:ui-monospace,Menlo,monospace;font-size:.82em;color:#9ff6ff;letter-spacing:.06em;text-shadow:0 0 10px #3fe6ff88,2px 0 #ff2a6a55,-2px 0 #3fe6ff55}
 @keyframes gl{0%,92%,100%{transform:none;opacity:1}93%{transform:translateX(3px);opacity:.7}95%{transform:translateX(-4px) skewX(8deg);opacity:.9}97%{transform:translateX(2px);opacity:.6}}
-#intro .tag.glitch{animation:gl 2.4s steps(1) infinite}
+body.rawfeed #intro:not(.scrub) .sig{animation:gl 3.2s steps(1) infinite}
+body.rawfeed #intro:not(.scrub) .tag.glitch{animation:gl 2.4s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){body.rawfeed #intro .sig,body.rawfeed #intro .tag.glitch{animation:none!important}}
+#cdBtn{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top));z-index:6;font:800 18px ui-monospace,Menlo,monospace;letter-spacing:.08em;padding:10px 16px;border-radius:12px;background:#1a1736ee;color:#9ff6ff;border:2px solid #3fe6ff}
+#cdBtn.off{color:#ffb54a;border-color:#ffb54a}
+#cdWarn{position:absolute;inset:0;z-index:5;background:#05040cf2;display:flex;align-items:center;justify-content:center;padding:24px}
+#cdWarn .box{max-width:460px;text-align:left;color:#e8f9ff;font:500 clamp(19px,4.8vw,24px)/1.5 system-ui,sans-serif}
+#cdWarn h2{margin:0 0 .6em;font:800 clamp(24px,6.4vw,32px)/1.2 ui-monospace,Menlo,monospace;color:#9ff6ff;letter-spacing:.04em}
+#cdWarn button.go{margin-top:1.2em;font:800 20px system-ui,sans-serif;padding:14px 34px;border-radius:14px;background:#3fe6ff;color:#05040c;border:0}
 @keyframes crawl{from{transform:translate(-50%,0)}to{transform:translate(-50%,calc(-100% - 100vh))}}
 #intro::before,#intro::after{content:'';position:absolute;left:0;right:0;height:16%;z-index:2;pointer-events:none}
 #intro::before{top:0;background:linear-gradient(#05040c,#05040c00)}#intro::after{bottom:0;height:22%;background:linear-gradient(#05040c00,#05040c)}
@@ -652,12 +660,22 @@ function introThen(go){if(/uitest|autotest/.test(location.hash)){go();return}
  <p class="sig">TEL-CORP wants to own those gifts and use them for its own hunger, for greed and power. That road leads to another Schism, and there may be no coming back from this one.</p>
  <p class="sig">Time to do what is right, Drifter. No more floating. Learn to bleed a living thing dry for them, or ride the Wakes with us and save humanity, or let fate decide for you.</p>
 </div><div class="hint">DRAG TO SCRUB</div><button id="introSkip">Skip</button>`;
- document.body.appendChild(el);let done=false;const end=()=>{if(done)return;done=true;el.style.transition='opacity .5s';el.style.opacity='0';setTimeout(()=>{el.remove();go()},520)};
+ document.body.appendChild(el);
+ const cdGet=()=>{try{return localStorage.getItem('wakeCD')!=='0'}catch(_){return true}};
+ const cdApply=on=>{document.body.classList.toggle('rawfeed',!on);cb.textContent=on?'CD ON':'CD OFF';cb.classList.toggle('off',!on);cb.setAttribute('aria-pressed',on)};
+ const cb=document.createElement('button');cb.id='cdBtn';cb.type='button';el.appendChild(cb);cdApply(cdGet());
+ cb.addEventListener('pointerdown',e=>e.stopPropagation());
+ cb.onclick=e=>{e.stopPropagation();const on=!cdGet();try{localStorage.setItem('wakeCD',on?'1':'0')}catch(_){}cdApply(on)};
+ const wr=document.createElement('div');wr.id='cdWarn';wr.innerHTML='<div class="box"><h2>TEL-CORP terminal. Incoming signal.</h2><p>A.S.A.L.T. transmissions are inbound and may scramble the text on your screen. Cyber Defense (CD) locks onto the signal and holds the text steady. Tap CD in the upper left to turn it on or off. Turn it off to let the raw feed through.</p><button class="go" id="cdGo">Continue</button></div>';
+ el.appendChild(wr);const crawl0=el.querySelector('.crawl');crawl0.style.animationPlayState='paused';
+ wr.addEventListener('pointerdown',e=>e.stopPropagation());wr.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
+ wr.querySelector('#cdGo').onclick=()=>{wr.remove();crawl0.style.animationPlayState=''};
+ let done=false;const end=()=>{if(done)return;done=true;el.style.transition='opacity .5s';el.style.opacity='0';setTimeout(()=>{el.remove();go()},520)};
  const crawl=el.querySelector('.crawl'),DUR=100000,anim=()=>crawl.getAnimations()[0];let dragY=null,t0=0;
- el.addEventListener('pointerdown',e=>{if(e.target.id==='introSkip')return;const a=anim();if(!a)return;a.pause();dragY=e.clientY;t0=a.currentTime;try{el.setPointerCapture(e.pointerId)}catch(_){}});
+ el.addEventListener('pointerdown',e=>{if(e.target.id==='introSkip')return;const a=anim();if(!a)return;a.pause();el.classList.add('scrub');dragY=e.clientY;t0=a.currentTime;try{el.setPointerCapture(e.pointerId)}catch(_){}});
  el.addEventListener('pointermove',e=>{if(dragY==null)return;const a=anim();if(!a)return;const dist=crawl.offsetHeight+innerHeight;a.currentTime=Math.max(0,Math.min(DUR-5,t0+(dragY-e.clientY)/dist*DUR))});
- const rel=()=>{if(dragY==null)return;dragY=null;const a=anim();if(a)a.play()};el.addEventListener('pointerup',rel);el.addEventListener('pointercancel',rel);
- el.addEventListener('wheel',e=>{e.preventDefault();const a=anim();if(!a)return;const dist=crawl.offsetHeight+innerHeight;a.currentTime=Math.max(0,Math.min(DUR-5,a.currentTime+e.deltaY/dist*DUR))},{passive:false});
+ const rel=()=>{if(dragY==null)return;dragY=null;el.classList.remove('scrub');const a=anim();if(a)a.play()};el.addEventListener('pointerup',rel);el.addEventListener('pointercancel',rel);
+ el.addEventListener('wheel',e=>{e.preventDefault();el.classList.add('scrub');clearTimeout(el._sw);el._sw=setTimeout(()=>el.classList.remove('scrub'),600);const a=anim();if(!a)return;const dist=crawl.offsetHeight+innerHeight;a.currentTime=Math.max(0,Math.min(DUR-5,a.currentTime+e.deltaY/dist*DUR))},{passive:false});
  document.getElementById('introSkip').onclick=end;el.querySelector('.crawl').addEventListener('animationend',end)}
 function startScreen(){S=null;UI={};document.getElementById('hand').innerHTML='';setActions([]);renderBoard();
  overlay(`<h2>W.A.K.E.</h2><p>TEL-CORP vs A.S.A.L.T., pocket edition. Lay your wakes, aim by eye, and fight for the Asteroid.</p><p style="font-weight:700">Let fate lead the way.</p><p class="small">Flip the turn chit for a random side, or pick one. <span style="white-space:nowrap">TEL-CORP</span> always moves first.</p>
