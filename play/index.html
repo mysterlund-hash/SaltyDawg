@@ -61,6 +61,7 @@ button:disabled{opacity:.35}button.pri{background:#3a2f7a;border-color:#6d5fd0}b
 .box h2{margin:0 0 6px;font-size:22px}.box p{margin:6px 0;color:#ece8ff;font-size:16px}.box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .tot{display:flex;justify-content:center;gap:14px;align-items:center;font-size:36px;font-weight:800;margin:6px 0}
 .tip{position:absolute;left:10px;right:10px;top:8px;z-index:15;background:#1d1740f2;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:15px}
+.hb{float:right;margin:0 0 6px 8px;padding:6px 14px;min-height:0;font-size:16px;font-weight:700;background:#2a2360;color:#ffcf5a;border:1px solid #ffcf5a;border-radius:10px}.overlay.mini .box>*:not(.hb){display:none}.overlay.mini .box{width:auto;padding:6px}.overlay.mini{background:transparent}.tip.mini .tb{display:none}.tip.mini{width:auto;right:auto;padding:6px}
 .tip b{color:var(--gold)}.tip button{margin-top:6px;padding:5px 10px;min-height:0}
 .chit{width:140px;height:140px;border-radius:50%;margin:10px auto;background-size:cover}
 .small{font-size:14px;color:#c4bfe6}.C{color:var(--C)}.A{color:var(--A)}
@@ -382,8 +383,9 @@ async function confirmHit(cs,s){if(!cs.length)return true;return askYes('Heads u
 // ===== human UI =====
 const svg=document.getElementById('board');
 const wideMQ=matchMedia('(min-width:800px) and (min-aspect-ratio:1/1)');const isWide=()=>wideMQ.matches;
-function overlay(html,low){document.getElementById('ovHost').innerHTML=`<div class="overlay ${low?'low':''}"><div class="box">${html}</div></div>`}
-function closeOverlay(){document.getElementById('ovHost').innerHTML=''}
+window.ovMini=false;
+function overlay(html,low){const m=low&&window.ovMini;document.getElementById('ovHost').innerHTML=`<div class="overlay ${low?'low':''} ${m?'mini':''}"><div class="box">${low?`<button class="hb" id="hideBox">${m?'Show':'Hide'}</button>`:''}${html}</div></div>`;const hb=document.getElementById('hideBox');if(hb)hb.onclick=()=>{window.ovMini=!window.ovMini;const o=document.querySelector('#ovHost .overlay');o.classList.toggle('mini',window.ovMini);hb.textContent=window.ovMini?'Show':'Hide'}}
+function closeOverlay(){window.ovMini=false;document.getElementById('ovHost').innerHTML=''}
 function setActions(btns){const el=document.getElementById('actions');el.innerHTML='';for(const b of btns){const e=document.createElement('button');e.textContent=b.l;if(b.c)e.className=b.c;if(b.dis)e.disabled=true;e.onclick=b.fn;el.appendChild(e)}}
 function setMsg(t){if(!AUTO)document.getElementById('msg').textContent=t}
 function ask(msg,btns){return new Promise(res=>{setMsg(msg);setActions(btns.map(b=>({...b,fn:()=>res(b.k)})))})}
@@ -486,7 +488,7 @@ const TIPS={select:'<b>Your ship.</b> Each ship may move once and attack once, i
 let seen={};try{seen=JSON.parse(localStorage.getItem('wakeTips2')||'{}')}catch(e){}
 function tip(k){if(AUTO||seen[k]||!S)return;let t=TIPS[k];if(k==='rune_isa')t=S.player==='C'?'<b>Rune: Isa.</b> Freeze any enemy ship for a turn.':'<b>Rune: Isa, Anchors Aweigh!</b> When your attack line reaches the anchored Prosperity, sever it at once, no duel.';if(!t)return;
  seen[k]=1;try{localStorage.setItem('wakeTips2',JSON.stringify(seen))}catch(e){}UI.tips=(UI.tips||[]);UI.tips.push(t);showTip()}
-function showTip(){const h=document.getElementById('tipHost');if(h.firstChild||!UI.tips||!UI.tips.length)return;h.innerHTML=`<div class="tip">${UI.tips.shift()}<br><button>Got it</button></div>`;h.querySelector('button').onclick=()=>{h.innerHTML='';showTip()}}
+function showTip(){const h=document.getElementById('tipHost');if(h.firstChild||!UI.tips||!UI.tips.length)return;h.innerHTML=`<div class="tip"><button class="hb" id="hideTip">Hide</button><div class="tb">${UI.tips.shift()}<br><button id="gotTip">Got it</button></div></div>`;const t=h.querySelector('.tip');document.getElementById('hideTip').onclick=e=>{const m=t.classList.toggle('mini');e.target.textContent=m?'Show tip':'Hide'};document.getElementById('gotTip').onclick=()=>{h.innerHTML='';showTip()}}
 // human turn
 function humanTurn(){return new Promise(res=>{UI.turnDone=()=>{UI.turnDone=null;UI.insp=null;res()};UI.sel=null;UI.insp=null;idle()})}
 function myShip(){return S.ships.find(s=>s.id===UI.sel&&s.alive)}
