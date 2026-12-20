@@ -520,7 +520,7 @@ async function humanMove(s){tip('move');const f=s.f;const max=Math.min(moveOf(s)
   placeWake(f,card,r,s);render();const cs=contacts(r,s,f,s.cls==='LightCruiser');if(cs.length){stop={r,cs};break}prev=r}
  let land,cs;
  if(stop){land=stop.r;cs=stop.cs;log(`${sName(s)}'s path is cut short; it lands on that card.`)}
- else{while(!land){const mode=await ask('Land the ship: straight or angled?',[{k:'fwd',l:'FWD',c:'pri'},{k:'yaw',l:'YAW',c:'pri'}]);
+ else{while(!land){const mode=window.TUTYAWLAND?'yaw':await ask('Land the ship: straight or angled?',[{k:'fwd',l:'FWD',c:'pri'},{k:'yaw',l:'YAW',c:'pri'}]);
    if(mode==='fwd'){const c=layFwd(prev);if(!inBounds(c))setMsg('No room straight ahead. Try YAW.');else if(await confirmHit(contacts(c,s,f,s.cls==='LightCruiser',true),s))land=c}
    else{let lastC=null;const at=(a,w)=>{const c=yawFollow(prev,w);lastC=c;const cs=contacts(c,s,f,s.cls==='LightCruiser',true);return{cards:[c],ok:inBounds(c),why:'off the board',kind:'ship',ship:s,warn:cs.length?describe(cs,s):''}};await aim('Drag the ship\u2019s bow anywhere; its back edge slides inside the last card. Let go to land.',{pivot:()=>fwdOf(prev),at});land=lastC}}
   cs=contacts(land,s,f,s.cls==='LightCruiser',true)}
@@ -811,7 +811,7 @@ async function runTutorial(){
  await coachNext(`<b>Welcome, TEL-CORP pilot.</b> You fly the fuchsia fleet from the ${isWide()?'left side':'top'} of the board. The cyan A.S.A.L.T. fleet sits ${isWide()?'on the right':'below'}, but two of its raiders have already slipped into your space. The first side to collect <b>6 crystals</b> wins.`);
  await coachNext('Crystals come from <b>mining</b>: park your <b>Prosperity</b> (your Base) against the <b>Asteroid</b> in the middle and it mines 2 per turn. A.S.A.L.T. earns them by cutting your anchor, wrecking ships, and more.');
  await coachNext(`Your <b>cards</b> are ${isWide()?'on the right':'at the bottom'}. They are your moves, your attacks and your shields. <b>Hold a card</b> to see it big. You draw 4 each turn, up to a hand of 12.`);
- await coachNext(`<div style="display:flex;gap:14px;justify-content:center;margin:2px 0 8px"><figure style="margin:0;text-align:center;width:42%"><img src="assets/C_ops7.jpg" alt="A face up 7 card" style="width:100%;max-width:96px;border-radius:6px;border:1px solid #ed2490"><figcaption style="font-size:.95em"><b>Face up</b><br>in your hand</figcaption></figure><figure style="margin:0;text-align:center;width:42%"><img src="assets/C_back.jpg" alt="A card back with the fuchsia wave" style="width:100%;max-width:96px;border-radius:6px"><figcaption style="font-size:.95em"><b>Face down</b><br>on the board</figcaption></figure></div><b>Two sides of every card.</b> Face up, a card shows only its number in the corners: what it is worth when you spend it. Face down, it shows the wave: that is a wake on the board. Numbers live in your hand, waves live on the board.`);
+ await coachNext(`<div style="display:flex;gap:14px;justify-content:center;margin:2px 0 8px"><figure style="margin:0;text-align:center;width:42%"><img src="assets/C_ops7.jpg" alt="A face up 7 card" style="width:100%;max-width:96px;border-radius:6px;border:1px solid #ed2490"><figcaption style="font-size:.95em"><b>Face up</b><br>in your hand</figcaption></figure><figure style="margin:0;text-align:center;width:42%"><img src="assets/C_back.jpg" alt="A card back with the fuchsia wave" style="width:100%;max-width:96px;border-radius:6px"><figcaption style="font-size:.95em"><b>Face down</b><br>a Triberium energy wake</figcaption></figure></div><b>Two sides of every card.</b> Face up, a card shows only its number in the corners: what it is worth when you spend it. Face down, it shows the wave: the Triberium energy wake a ship leaves behind as it moves or fires.`);
  // 2 pawns
  lesson(2,'Opening pawns');
  await coachNext('Before the first turn, each side places <b>2 pawns</b> (M.I.N.E.Y. drones), taking turns. A.S.A.L.T. is the second player, so it places first. Pawns block enemy lines and can absorb hits.');
@@ -829,15 +829,15 @@ async function runTutorial(){
  const turn1=humanTurn();
  lesson(2,'Pawns and moving');
  tutReset();TUT.sel=s=>s.id===base.id;
- TUT.subs=[[/How many cards will/,'The Prosperity moves <b>1 card length</b>. Choose <b>1 card</b>.'],[/tap the card to lay face down/,'Tap any <b>low</b> card to lay it face down. Spend low cards on moving and keep your high ones for attacks.'],[/First card\. FWD/,'Press <b>FWD</b>: the card goes straight ahead, toward the Asteroid.'],[/Land the ship/,'Now <b>land</b> the ship. Press <b>YAW</b>.'],[/Drag the ship.s bow/,'<b>Swing the bow.</b> The ship’s back end stays inside the wash of the card you just laid, so it can turn freely. Watch the outline: when it turns <b>amber</b>, the ship is touching the Asteroid. Let go there.'],[/^Touches/,'<b>Amber: touching.</b> Here that is the Asteroid, which is how a Base anchors. Let go to land.']];
+ TUT.subs=[[/How many cards will/,'The Prosperity moves <b>1 card length</b>. Choose <b>1 card</b>.'],[/tap the card to lay face down/,'Tap any <b>low</b> card to lay it face down. Spend low cards on moving and keep your high ones for attacks.'],[/First card\. FWD/,'Press <b>FWD</b>: the card goes straight ahead, toward the Asteroid.'],[/Drag the ship.s bow/,'<b>Land the ship.</b> Drag to angle your Prosperity. Its back end stays inside the wash of the card you just laid, so it can turn freely. Watch the aim guide: when the outline turns <b>amber</b>, the ship is touching the Asteroid and ready to anchor. Let go there.'],[/^Touches/,'<b>Amber: touching.</b> Here that is the Asteroid, which is how a Base anchors. Let go to land.']];
  TUT.cardFilter=c=>c.t==='ops'&&c.v<=5;
  TUT.ovsubs=[[/touches the Asteroid/,'Touching the Asteroid is exactly how a Base <b>anchors</b>. Press <b>Lay it</b>.']];
- TUT.allow=t=>t==='Move';
+ TUT.allow=t=>t==='Move';window.TUTYAWLAND=true;
  TUT.base=()=>base.moved?null:(UI.sel===base.id?'Press <b>Move</b>.':'<b>Move.</b> Tap your <b>Prosperity</b> (the Base, with the gold arrow) to select it.');
  coachSet(TUT.base());
  await until(()=>UI.sel===base.id);
  coachSet('Press <b>Move</b>.');
- await until(()=>base.moved);await until(()=>!UI.busy);
+ await until(()=>base.moved);await until(()=>!UI.busy);window.TUTYAWLAND=false;
  if(!anchored(base)){snapAnchor(base);render()}
  tutReset();
  lesson(3,'Anchor and mine');
