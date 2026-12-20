@@ -648,7 +648,7 @@ function renderBoard(){if(!S){svg.innerHTML='';return}let o=`<defs><radialGradie
   if(pv.kind==='beam')o+=cardSvg(pv.rect,`assets/${pv.ship.f}_card_${pv.ship.cls}.jpg`,.6,col)}
  if(UI.res&&Date.now()-UI.res.t<1900){const r=UI.res;o+=`<text x="${r.x}" y="${r.y}" text-anchor="middle" font-size="0.26" font-weight="900" fill="${r.col}" style="paint-order:stroke" stroke="#000" stroke-width="0.035" transform="rotate(${isWide()?90:0} ${r.x} ${r.y})">${r.text}</text>`}
  if(UI.boom&&Date.now()-UI.boom.t<1400){const b=UI.boom;o+=`<circle cx="${b.x}" cy="${b.y}" r="0.12" fill="#ffcf5a55" stroke="#ffcf5a" stroke-width="0.03"><animate attributeName="r" from="0.05" to="0.45" dur="0.9s" fill="freeze"/><animate attributeName="opacity" from="1" to="0" dur="1.3s" fill="freeze"/></circle><text x="${b.x}" y="${b.y-0.22}" text-anchor="middle" font-size="0.22" font-weight="900" fill="#ffcf5a" style="paint-order:stroke" stroke="#000" stroke-width="0.03">PAWN DESTROYED</text>`}
- if(UI.flash&&Date.now()-UI.flash.t<1200){const fl=UI.flash;fl.cards.forEach((c,j)=>{o+=cardSvg(c,`assets/${fl.f}_back.jpg`,.5,fl.bad===j?'#ff5a6a':'#ffcf5a')});const [p,q]=fwdEdge(fl.cards[fl.cards.length-1]);o+=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${fl.bad!=null?'#ff5a6a':'#ffcf5a'}" stroke-width="0.05"/>`;if(fl.bad!=null){const bc=fl.cards[fl.bad],bp=fwdOf(bc);o+=`<text x="${bp.x}" y="${bp.y-0.1}" text-anchor="middle" font-size="0.26" font-weight="900" fill="#ff5a6a" style="paint-order:stroke" stroke="#000" stroke-width="0.035" transform="rotate(${isWide()?90:0} ${bp.x} ${bp.y})">BLOCKED</text>`}}
+ if(UI.ride){for(const c of UI.ride.cards)o+=cardSvg(c,`assets/${UI.ride.f}_back.jpg`,.85,'#ffcf5a')}if(UI.flash&&Date.now()-UI.flash.t<1200){const fl=UI.flash;fl.cards.forEach((c,j)=>{o+=cardSvg(c,`assets/${fl.f}_back.jpg`,.5,fl.bad===j?'#ff5a6a':'#ffcf5a')});const [p,q]=fwdEdge(fl.cards[fl.cards.length-1]);o+=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${fl.bad!=null?'#ff5a6a':'#ffcf5a'}" stroke-width="0.05"/>`;if(fl.bad!=null){const bc=fl.cards[fl.bad],bp=fwdOf(bc);o+=`<text x="${bp.x}" y="${bp.y-0.1}" text-anchor="middle" font-size="0.26" font-weight="900" fill="#ff5a6a" style="paint-order:stroke" stroke="#000" stroke-width="0.035" transform="rotate(${isWide()?90:0} ${bp.x} ${bp.y})">BLOCKED</text>`}}
  if(UI.rev){const v=UI.rev;o+=cardSvg(v.r,v.up?cardImg(v.c):`assets/${v.f}_back.jpg`,1,'#ffcf5a');const pp=fwdOf(v.r);if(!v.up)o+=`<circle cx="${v.r.x}" cy="${v.r.y}" r=".55" fill="none" stroke="#ffcf5a" stroke-width=".06"><animate attributeName="r" values=".5;.8;.5" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle>`;else o+=`<text x="${v.r.x}" y="${v.r.y-.7}" text-anchor="middle" font-size=".5" font-weight="900" fill="#ffcf5a" stroke="#000" stroke-width=".05" style="paint-order:stroke" transform="rotate(${isWide()?90:0} ${v.r.x} ${v.r.y-.7})">${val(v.c)}</text>`}
  const W2=isWide();applyView();
  svg.innerHTML=`<g id="world" transform="${W2?'translate(0,6) rotate(-90)':''}">${o}</g>`}
@@ -850,10 +850,11 @@ async function runTutorial(){
  TUT.subs=[[/Attack type/,'Choose <b>Offensive</b> to destroy a ship. (Interference only freezes.)'],[/How many cards will the line need/,'The enemy Corvette is a little over 2 card lengths away. Judge by eye: choose <b>2</b> cards.'],[/for the line/,'<b>Build the line.</b> Choose the cards that lie end to end. Tap a <b>low</b> card (5 or less). Save your high cards.'],[/POWER card/,'Now the <b>power card</b>, laid last and face down. Its value is your attack strength. Tap a <b>high</b> one (9 or more).'],[/face down at the end/,'<b>The reveal.</b> Your power card is face down. Tap the glowing card, or press Reveal, to flip it.'],[/^Power \d/,'<b>Power revealed.</b> Now the defender may shield.'],[/Press on the core where the first card starts/,()=>{const AIMT='<b>Aim.</b> Press on your Steward’s core, then drag toward the enemy’s core. The <b>far edge of the last card must touch their core</b>. Gold outlines preview the line on this first attack only. Hold to use the <b>loupe</b> and check where the far edge lands. Let go to fire.';if(!window.__aimTipDone){window.__aimTipDone=true;coachNext('<b>Tip before you aim.</b> Tap <b>Hide</b> to clear this box, and use <b>two fingers</b> to pinch and zoom for a better view of your target. Then press on the core to aim.','Got it').then(()=>coachSet(AIMT));return null}return AIMT}],[/Can.t lock/,'The line is blocked or short. Drag again to aim around it.']];
  TUT.ovsubs=[[/Shield|Escalate|Take the hit|duel/i,'<b>Hit!</b> Your last card flipped: that is your attack power. The defender may shield with cards from hand. If they cannot beat it, the ship is destroyed. Ties go to the attacker.']];
  TUT.base=()=>corvette.alive&&attacksLeft(steward)>0?(UI.sel===steward.id?'Press <b>Attack</b>. (Your first try may have missed or been cancelled. You can aim again.)':'Tap your <b>Steward</b> (gold arrow), then press <b>Attack</b>.'):null;
+ {const sv=[TUT.subs,TUT.base,TUT.allow];TUT.base=null;TUT.allow=null;await rideTheWake(steward,corvette);[TUT.subs,TUT.base,TUT.allow]=sv}
  let tries=0;
  while(corvette.alive&&attacksLeft(steward)>0&&tries<1){tries++;
   const n0=steward.attacks;
-  coachSet('Your <b>Steward</b> (Heavy Cruiser) can attack twice. Tap it to select, then press <b>Attack</b>.');
+  coachSet('<b>Second attack.</b> Tap your <b>Steward</b> to select it, then press <b>Attack</b>.');
   await until(()=>steward.attacks>n0);window.TUTNOOUT=true;await until(()=>!UI.busy);await sleep(300);
 }
  tutReset();
@@ -960,6 +961,25 @@ function tutLoupeAt(pt,on){try{if(!on){loupe.style.width='';loupe.style.height='
  loupe.style.width=D+'px';loupe.style.height=D+'px';loupeSvg.setAttribute('viewBox',`${c.x-w/2} ${c.y-w/2} ${w} ${w}`);loupeSvg.innerHTML='<use href="#world"/>';
  let lx=Math.max(6,Math.min(innerWidth-D-6,sc.x-D/2)),ly=sc.y-D-60;if(ly<70)ly=sc.y+60;loupe.style.left=lx+'px';loupe.style.top=ly+'px';loupe.style.display='block';loupeOn=false}catch(e){}}
 window.__tl={tutContact,tutLoupeAt};
+async function rideTheWake(steward,corvette){
+ const ops=S.hand.C.filter(c=>c.t==='ops'&&c.v>=9&&c.v<=10).sort((a,b)=>a.v-b.v);const pwr=ops[0]||S.hand.C.filter(c=>c.t==='ops').sort((a,b)=>b.v-a.v)[0];const low=lowestN('C',1,pwr)[0];
+ await coachNext('Your <b>Steward</b> can attack twice. On its first attack, the Steward aimed at the Corvette and started laying down fire.');
+ const a=Math.atan2(corvette.y-steward.y,corvette.x-steward.x),dir=[Math.cos(a),Math.sin(a)],home={x:corvette.x,y:corvette.y};
+ const chk=lineCheck(steward,a,2,false,'off');discard('C',low);discard('C',pwr);steward.attacks++;render();await playLine(chk.cards,'C');
+ const first=chk.cards[0],last=chk.cards[1];UI.ride={cards:[first,last],f:'C'};
+ {const d=dist(home,steward),k=2.55/d;corvette.x=steward.x+(home.x-steward.x)*k;corvette.y=steward.y+(home.y-steward.y)*k}render();
+ await coachNext('However, the crafty A.S.A.L.T. agents are slipping the lock: the Corvette has drifted, and your line won’t land on its core.');
+ UI.ride={cards:[first],f:'C'};render();
+ TUT.subs=[[/along the line/,'<b>Ride the Wake.</b> Take your high attack card at the end of the line and slide it along the final card, straight forward or back, until it touches the core. No turning. The outline turns <b>green</b> on the core.'],[/Can.t lock/,'Not on the core yet. Slide it a little farther, then let go.']];
+ let lastC=last;const oldHint=window.TUTHINT;window.TUTHINT=()=>[{x:last.x,y:last.y},{x:corvette.x,y:corvette.y},{x:steward.x,y:steward.y}];
+ const at=(aa,w)=>{const t=Math.max(-0.95,Math.min(0.95,(w.x-last.x)*dir[0]+(w.y-last.y)*dir[1]));const c={x:last.x+dir[0]*t,y:last.y+dir[1]*t,a};lastC=c;const [p,q]=fwdEdge(c);const on=segPtDist(p,q,corvette)<=CORE;return{cards:[c],ok:on,why:'its end is not on the core yet',kind:'move'}};
+ UI.busy=true;await aim('Ride the Wake: drag the last card along the line, forward or back. Let go when its end touches the core.',{pivot:()=>({x:last.x,y:last.y}),at});
+ UI.ride={cards:[first],f:'C'};result('HIT','#2fe0a0',{x:corvette.x,y:corvette.y-0.35});render();
+ TUT.subs=[];coachSet('<b>Locked on.</b> Tap the glowing card to flip your power card.');
+ await revealPower(lastC,pwr,'C');UI.ride=null;UI.busy=false;window.TUTHINT=oldHint;render();
+ await coachNext(`<b>Locked on.</b> Riding the Wake saved the shot. Your power is <b>${val(pwr)}</b>, but the Corvette shields with <b>${val(pwr)+1}</b> and holds. In a real game Ride the Wake is an optional training rule, for fire lines only.`);
+ corvette.x=home.x;corvette.y=home.y;render();
+ await coachNext('The Corvette shakes off the lock and drifts back in. Your Steward has <b>one attack left</b>. This time, you aim.')}
 async function tutLandingReplay(sh){
  await coachNext('<b>Watch it land.</b> I will play the cards back slowly, then zoom in on exactly where the Base meets the Asteroid.','Play it');
  const cards=[...(sh.lastWake||[]).map(w=>w.r),shipRect(sh)];
@@ -983,7 +1003,7 @@ if(AUTO){window.__fns={inBounds,shipRect,corners,silSil,overlap,contacts,val};wi
  for(const f of ['C','A']){let k=0;while(k<2){const p={x:0.4+rnd()*5.2,y:home(f)==='top'?1.5+rnd()*2.8:4.7+rnd()*2.8};if(S.ships.some(s=>circleRect(p,PR+.1,shipRect(s)))||dist(p,S.ast)<AR+.2)continue;S.pawns.push({...p,f});S.reserves[f]--;k++}}
  await gameLoop();const cnt=t=>S.log.filter(l=>l.includes(t)).length;
  return{log:S.log,winner:S.winner,why:S.why,round:S.round,crystals:S.crystals,stats:{anchors:cnt('anchors to'),hits:cnt('Hit on'),miss:cnt('Miss')+cnt('Overshot'),kills:cnt('destroyed!'),severs:cnt('severed'),pulls:cnt('pulls the'),beams:cnt('beams'),wake:cnt('flips to'),mining:cnt('mining')}}}}
-else{window.addEventListener('resize',()=>S&&renderBoard());wideMQ.addEventListener('change',()=>S&&render());tutBoot();if(location.hash.includes('uitest'))window.__T={get S(){return S},set rnd(f){rnd=f},UI:()=>UI,duel,render,lineCheck,beamLock,contacts,dist,fwdEdge,lineCards}}
+else{window.addEventListener('resize',()=>S&&renderBoard());wideMQ.addEventListener('change',()=>S&&render());tutBoot();if(location.hash.includes('uitest'))window.__T={get S(){return S},set rnd(f){rnd=f},UI:()=>UI,duel,rideTheWake,render,lineCheck,beamLock,contacts,dist,fwdEdge,lineCards}}
 }
 </script>
 <script>(function(){try{var pub=/github\.io$/.test(location.hostname);var d=document.createElement('div');d.textContent=pub?'PUBLIC COPY':'MY TEST COPY';d.style.cssText='position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:99999;font:700 12px system-ui,sans-serif;letter-spacing:.06em;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.9;color:#0b0918;background:'+(pub?'#2fe0a0':'#ffcf5a');document.body.appendChild(d)}catch(e){}})()</script></body>
