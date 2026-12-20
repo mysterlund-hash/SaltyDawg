@@ -75,12 +75,12 @@ button:disabled{opacity:.35}button.pri{background:#3a2f7a;border-color:#6d5fd0}b
  .card{width:90px;height:126px}.card .v{font-size:22px}.srow{font-size:15px}.srow b{width:130px;font-size:14px}.pip{width:16px;height:16px}
  .overlay.low{align-items:center}
 }
-</style>
+#resLbl{white-space:nowrap}#drawLbl{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#e8e4ff;margin-top:4px}#drawLbl:empty{display:none}.dtrack{display:inline-flex;gap:3px}.dtrack i{width:22px;height:8px;border-radius:4px;background:#ffffff26}.dtrack.C i.on{background:#ff4fd8aa}.dtrack.A i.on{background:#3fe6ffaa}.dtrack i.cur{outline:2px solid #fff}</style>
 </head>
 <body>
 <div id="app">
  <header>
-  <div class="score"><div class="srow C"><b>TEL-CORP</b><div class="pips" id="pipsC"></div><div class="cnt" id="cntC"></div></div><div class="srow A"><b>A.S.A.L.T.</b><div class="pips" id="pipsA"></div><div class="cnt" id="cntA"></div></div></div>
+  <div class="score"><div class="srow C"><b>TEL-CORP</b><div class="pips" id="pipsC"></div><div class="cnt" id="cntC"></div></div><div class="srow A"><b>A.S.A.L.T.</b><div class="pips" id="pipsA"></div><div class="cnt" id="cntA"></div></div><div id="drawLbl"></div></div>
   <div class="hud"><div class="turn" id="turnLbl">W.A.K.E.</div><div id="cdLbl"></div><div id="resLbl"></div></div>
  </header>
  <div id="boardWrap"><svg id="board" viewBox="-0.15 -0.15 6.3 9.3" preserveAspectRatio="xMidYMid meet"></svg><div id="zoomBtns"><button id="aidBtn" aria-label="Aim aid">AIM<br>AID</button><button id="sndBtn" aria-label="Sound">SOUND<br>ON</button><button id="cdStack" aria-label="Cyber Defense">CD<br>ON</button><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">&minus;</button><button id="zReset" aria-label="Reset zoom"><span id="zLbl">1x</span></button></div><div id="bigCard"><small>Tap to close</small></div><div id="sbH"><i></i></div><div id="sbV"><i></i></div><div id="toast"></div><div id="tipHost"></div><div id="ovHost"></div></div>
@@ -94,7 +94,7 @@ button:disabled{opacity:.35}button.pri{background:#3a2f7a;border-color:#6d5fd0}b
 // ===== constants =====
 const RC=0.125/3.5, HW=0.2*0.714/2; // corner radius 1/8 in on a 3.5 in card; the wash ends pinch to 20% of the card width
 const ENVL=[-0.0728, -0.0797, -0.0993, -0.1297, -0.1657, -0.2005, -0.2282, -0.2442, -0.2478, -0.248, -0.245, -0.2381, -0.2282, -0.2174, -0.2074, -0.1992, -0.1928, -0.1873, -0.1821, -0.1775, -0.1745, -0.1746, -0.1783, -0.1852, -0.1944, -0.2049, -0.2164, -0.2292, -0.2437, -0.2597, -0.2762, -0.2917, -0.3049, -0.3148, -0.3213, -0.3245, -0.3251, -0.3235, -0.3197, -0.3135, -0.3045, -0.2906, -0.2602, -0.2174, -0.1718, -0.1309, -0.0994, -0.0796, -0.0728],ENVR=[0.0733, 0.0798, 0.0969, 0.1229, 0.1571, 0.1989, 0.2446, 0.2842, 0.3067, 0.3179, 0.3184, 0.3097, 0.2951, 0.2779, 0.2608, 0.2455, 0.2325, 0.2213, 0.2115, 0.2034, 0.1974, 0.1943, 0.1937, 0.1951, 0.1972, 0.1996, 0.2022, 0.2059, 0.2115, 0.2195, 0.2294, 0.24, 0.2499, 0.258, 0.2633, 0.2658, 0.2662, 0.2652, 0.2631, 0.2596, 0.254, 0.2445, 0.2219, 0.1897, 0.155, 0.1229, 0.0971, 0.0799, 0.0734]; // wash ribbon edges across the card, forward end first
-const L=1, W=0.714, CORE=0.2, AR=0.42, PR=0.1, BW=6, BH=9, WIN=6, COUNTDOWN=5, DRAW=4, HANDMAX=12, START=6;
+const L=1, W=0.714, CORE=0.2, AR=0.42, PR=0.1, BW=6, BH=9, WIN=6, COUNTDOWN=5, DRAW=4, HANDMAX=12, START=0;
 const NAME={C:'TEL-CORP',A:'A.S.A.L.T.'};
 const SHIPS={Base:{C:'Prosperity',A:'Galleon',move:1,fire:1,att:1,cost:22},
  HeavyCruiser:{C:'Steward',A:'Corvette',move:2,fire:3,att:2,cost:22},
@@ -148,20 +148,23 @@ function cardSil(rect,s){return silPts(s).some(q=>circleRect(q,0,rect))||corners
 function silSil(a,b){return silPts(a).some(q=>inSil(q,b))||silPts(b).some(q=>inSil(q,a))}
 function segSil(p,q,s){for(let i=0;i<=16;i++){const t=i/16;if(inSil({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t},s))return true}return false}
 // ===== cards & state =====
-function newDeck(f){const d=[];for(let v=1;v<=10;v++)for(let k=0;k<4;k++)d.push({t:'ops',v});for(let k=0;k<4;k++)d.push({t:'ops',v:11});for(const k in RUNES)d.push({t:'rune',k});return shuffle(d.map((x,i)=>({...x,f,id:f+i})))}
+function newDeck(f){const d=[];for(let v=1;v<=10;v++)for(let k=0;k<4;k++)d.push({t:'ops',v});for(let k=0;k<4;k++)d.push({t:'ops',v:11});return shuffle(d.map((x,i)=>({...x,f,id:f+i})))}
+function newRunes(f){return shuffle(Object.keys(RUNES).map((k,i)=>({t:'rune',k,f,id:f+'r'+i})))}
+// Draw track: each of your turns the slider climbs. Ops 2 to 5, Runes 1 to 4.
+const drawOf=(f,n=S.tn[f])=>({o:Math.min(5,1+n),r:Math.min(4,n)});
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const val=(c,duel)=>c.t==='ops'?c.v:(duel&&c.k==='uruz'?17:14);
 const enemy=f=>f==='C'?'A':'C';
 const sName=s=>SHIPS[s.cls][s.f];
 const baseOf=f=>S.ships.find(s=>s.f===f&&s.cls==='Base');
 const anchored=s=>!!(s&&s.alive&&s.anchored);
-function draw(f){if(!S.deck[f].length){S.deck[f]=shuffle(S.disc[f]);S.disc[f]=[]}const c=S.deck[f].pop();if(c)S.hand[f].push(c);return c}
+function draw(f,rune){const D=rune?S.rdeck:S.deck,is=c=>(c.t==='rune')===!!rune;if(!D[f].length){D[f]=shuffle(S.disc[f].filter(is));S.disc[f]=S.disc[f].filter(c=>!is(c))}const c=D[f].pop();if(c)S.hand[f].push(c);return c}
 function discard(f,c){S.hand[f]=S.hand[f].filter(x=>x.id!==c.id);S.disc[f].push(c)}
 const lowestN=(f,n,except)=>S.hand[f].filter(c=>c!==except&&c.t==='ops').sort((a,b)=>a.v-b.v).concat(S.hand[f].filter(c=>c!==except&&c.t==='rune')).slice(0,n);
 const home=f=>f===S.player?'bottom':'top';
 function setup(player){
  S={player,ai:enemy(player),turn:'C',corpTurns:0,round:1,crystals:{C:0,A:0},ships:[],pawns:[],reserves:{C:5,A:5},lost:{C:0,A:0},cards:[],
-  deck:{C:newDeck('C'),A:newDeck('A')},disc:{C:[],A:[]},hand:{C:[],A:[]},ever:false,cdPaid:false,over:false,log:[],ast:{x:3,y:4.5},pullPending:false,noMine:null};
+  deck:{C:newDeck('C'),A:newDeck('A')},rdeck:{C:newRunes('C'),A:newRunes('A')},tn:{C:0,A:0},disc:{C:[],A:[]},hand:{C:[],A:[]},ever:false,cdPaid:false,over:false,log:[],ast:{x:3,y:4.5},pullPending:false,noMine:null};
  let id=0;const up=-Math.PI/2,down=Math.PI/2;
  const place=(f,cls,x,y)=>{const top=home(f)==='top';S.ships.push({id:id++,f,cls,x,y:top?BH-y:y,a:top?down:up,alive:true,anchored:false,moved:false,attacks:0,bonus:0,raidho:false,frozen:null,wait:false,core:false,beamed:false,lastWake:[],mined:false})};
  for(const f of ['C','A']){place(f,'HeavyCruiser',1.2,8.3);place(f,'Base',3,8.3);place(f,'LightCruiser',4.8,8.3);place(f,'Transport',5.3,6.95)}
@@ -218,12 +221,12 @@ async function duel(o){let atk=o.power,def=0;tip('duel');
   const addA=await respond(o.atkF,needA,'atk',o,atk,def);
   if(!addA)return false;atk+=addA;log(`${NAME[o.atkF]} escalates: total ${atk} vs ${def}.`)}
  return true}
-function lsAvail(f){return S.deck[f].some(c=>c.t==='rune')||S.disc[f].some(c=>c.t==='rune')||!!window.TUTLS}
+function lsAvail(f){return S.rdeck[f].length>0||S.disc[f].some(c=>c.t==='rune')||!!window.TUTLS}
 function lastStand(f,o,pref){o.ls=o.ls||{};o.ls[f]=true;let c=null;
- if(pref)c=S.deck[f].find(k=>k.t==='rune'&&k.k===pref)||S.disc[f].find(k=>k.t==='rune'&&k.k===pref);
- if(!c)c=[...S.deck[f]].reverse().find(k=>k.t==='rune');if(!c)c=S.disc[f].find(k=>k.t==='rune');
+ if(pref)c=S.rdeck[f].find(k=>k.t==='rune'&&k.k===pref)||S.disc[f].find(k=>k.t==='rune'&&k.k===pref);
+ if(!c)c=[...S.rdeck[f]].reverse().find(k=>k.t==='rune');if(!c)c=S.disc[f].find(k=>k.t==='rune');
  if(!c&&pref)c={t:'rune',k:pref,f,id:f+'ls'+pref};if(!c)return null;
- S.deck[f]=S.deck[f].filter(k=>k!==c);S.disc[f]=S.disc[f].filter(k=>k!==c);S.hand[f].push(c);o.lsCard=c;log(`${NAME[f]} calls a Last Stand and draws a rune.`);return c}
+ S.rdeck[f]=S.rdeck[f].filter(k=>k!==c);S.disc[f]=S.disc[f].filter(k=>k!==c);S.hand[f].push(c);o.lsCard=c;log(`${NAME[f]} calls a Last Stand and draws a rune.`);return c}
 async function respond(f,need,role,o,atk,def){if(f!==S.player||AUTO)return aiRespond(f,need,role,o);return humanRespond(f,need,role,o,atk,def)}
 function aiRespond(f,need,role,o){if(need<=0)need=1;
  if(role==='def'&&!(o.ls&&o.ls[f])&&S.hand[f].reduce((a,c)=>a+val(c,1),0)<need&&lsAvail(f)){const c=lastStand(f,o);
@@ -241,7 +244,8 @@ function startOfTurn(f){for(const c of S.cards)if(c.f===f&&!c.floating)S.disc[f]
  for(const s of S.ships){if(s.frozen&&s.frozen.by===f)s.frozen=null;if(s.f===f){s.moved=false;s.attacks=0;s.bonus=0;s.raidho=false;s.beamed=false;s.mined=false;s.lastWake=[];if(s.wait&&s.waitedOnce)s.wait=false;if(s.wait)s.waitedOnce=true}}
  if(S.noMine===f)S.noMine=null;
  for(const s of S.ships)if(s.f===f&&s.reorient){s.reorient=false;if(s.alive&&circleRect(S.ast,AR+0.02,shipRect(s)))snapAnchor(s);else if(s.alive)log(`${sName(s)} was knocked away before it could anchor.`)}
- for(let k=0;k<DRAW;k++){const c=draw(f);if(c&&c.t==='rune'&&f===S.player)tip('rune_'+c.k)}
+ S.tn[f]++;const dr=drawOf(f);for(let k=0;k<dr.o;k++)draw(f);for(let k=0;k<dr.r;k++){const c=draw(f,true);if(c&&f===S.player)tip('rune_'+c.k)}
+ if(f===S.player)log(`Draw track: ${dr.o} Ops + ${dr.r} Rune${dr.r>1?'s':''}.`)
  log(`${NAME[f]} turn, round ${S.round}.`)}
 function endOfTurn(f){while(S.hand[f].length>HANDMAX){const c=S.hand[f].slice().sort((a,b)=>val(a)-val(b))[0];discard(f,c)}
  if(f==='C'){S.corpTurns++;const b=baseOf('C'),g=baseOf('A');
@@ -612,7 +616,7 @@ function humanRespond(f,need,role,o,atk,def){return new Promise(res=>{const set=
  UI.cardState=c=>set.has(c.id)?'sel':(o.lsCard&&c===o.lsCard&&S.hand[f].includes(c)?'sug':'');UI.onCard=c=>{set.has(c.id)?set.delete(c.id):set.add(c.id);upd()};upd()})}
 function openRules(){overlay(`<h2>How to play</h2>
 <p><b>Goal:</b> ${WIN} crystals first, or wipe out the enemy fleet. TEL-CORP must anchor its Prosperity within ${COUNTDOWN} turns.</p>
-<p><b>Turn:</b> your old wakes clear, draw ${DRAW} (hand limit ${HANDMAX}). Each ship may move once and attack once, in any order (Steward and Corvette attack twice).</p>
+<p><b>Turn:</b> your old wakes clear, then draw from the draw track: 2 Ops + 1 Rune on your first turn, one more of each every turn, up to 5 Ops + 4 Runes. Discard down to ${HANDMAX} at the end of your turn. Each ship may move once and attack once, in any order (Steward and Corvette attack twice).</p>
 <p><b>Move:</b> choose how many cards (up to Move), pick each card yourself. The first card's back edge sits on the core; then FWD (end to end) or YAW (overlap and angle). The first card can go FWD (straight ahead) or TACK (plot a course around the core). Land the ship the same way. Touching an enemy wake makes that card attack you; touching a pawn stops you; ramming a ship is a 12 attack on you, the Asteroid a 13.</p>
 <p><b>Attack:</b> declare cards (up to Fire), pick the power card, aim one straight line. Hit only if the far edge of the last card touches the target core; short or overshot misses. Duels run on running totals; ties to the attacker. If your whole hand can't reach the total, call a Last Stand (once per attack): draw one rune into your hand, then use its power or its value (14, Uruz 17). A hit on an anchored Base severs it (pushed back 3, A.S.A.L.T. +1).</p>
 <p><b>Interference:</b> full Fire line; the last card landing on a ship freezes it (no move, half fire). 11+ on a Base stops its mining. A miss stays as a floating shield.</p>
@@ -624,7 +628,8 @@ function render(){if(AUTO)return;renderHeader();renderBoard();renderHand();showT
 function renderHeader(){for(const f of ['C','A']){const r=document.getElementById('pips'+f).parentElement;r.querySelector('b').innerHTML=NAME[f]+(f===S.player?' <span class="you">YOU</span>':'')}for(const f of ['C','A']){document.getElementById('cnt'+f).innerHTML=`${S.crystals[f]}<small>/${WIN}</small>`;document.getElementById('pips'+f).innerHTML=Array.from({length:WIN},(_,i)=>`<div class="pip ${i<S.crystals[f]?'on':''}"></div>`).join('');}
  document.getElementById('turnLbl').innerHTML=`<span class="${S.turn}">${S.turn===S.player?'Your turn':NAME[S.turn]+' moves'}</span>`;
  document.getElementById('cdLbl').textContent=S.ever?(anchored(baseOf('C'))?'Anchored':'Base loose'):`Countdown ${Math.max(0,COUNTDOWN-S.corpTurns)}`;
- document.getElementById('resLbl').textContent=`Pawns ${S.reserves[S.player]} · Hand ${S.hand[S.player].length}`}
+ document.getElementById('resLbl').textContent=`Pawns ${S.reserves[S.player]} · Hand ${S.hand[S.player].length}`;
+ {const n=Math.max(1,S.tn[S.player]),d=drawOf(S.player,n);let t='';for(let i=1;i<=4;i++)t+=`<i class="${i<=n?'on':''}${i===Math.min(4,n)?' cur':''}"></i>`;document.getElementById('drawLbl').innerHTML=`<span>Draw ${d.o}+${d.r}</span><span class="dtrack ${S.player}">${t}</span>`}}
 const deg=a=>a*180/Math.PI+90;
 let AID=false;try{AID=localStorage.getItem('wakeAid')==='1'}catch(e){}
 let toastT=null;function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',7000)}
