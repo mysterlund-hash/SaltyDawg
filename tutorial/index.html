@@ -386,7 +386,7 @@ const svg=document.getElementById('board');
 const wideMQ=matchMedia('(min-width:800px) and (min-aspect-ratio:1/1)');const isWide=()=>wideMQ.matches;
 function overlay(html,low){document.getElementById('ovHost').innerHTML=`<div class="overlay ${low?'low':''}"><div class="box">${html}</div></div>`}
 function closeOverlay(){document.getElementById('ovHost').innerHTML=''}
-function setActions(btns){const el=document.getElementById('actions');el.innerHTML='';for(const b of btns){const e=document.createElement('button');e.textContent=b.l;if(b.c)e.className=b.c;if(b.dis)e.disabled=true;e.onclick=b.fn;el.appendChild(e)}}
+function setActions(btns){const el=document.getElementById('actions');el.innerHTML='';for(const b of btns){const e=document.createElement('button');e.textContent=b.l;if(b.c)e.className=b.c;if(b.dis)e.disabled=true;e.onclick=b.fn;el.appendChild(e)}el.scrollLeft=0}
 function setMsg(t){if(!AUTO)document.getElementById('msg').textContent=t}
 function ask(msg,btns){return new Promise(res=>{setMsg(msg);setActions(btns.map(b=>({...b,fn:()=>res(b.k)})))})}
 function askYes(title,body,yes,no){return new Promise(res=>{overlay(`<h2>${title}</h2><p>${body}</p><div class="row"><button class="warn" id="y">${yes}</button><button id="n">${no}</button></div>`);
@@ -500,7 +500,7 @@ function idle(){if(S.over||S.turn!==S.player)return;UI.busy=false;UI.onTap=null;
   if(SHIPS[s.cls].fire)b.push({l:`Attack${attacksLeft(s)>1?' ×'+attacksLeft(s):''}`,c:'warn',dis:attacksLeft(s)<=0||s.wait||S.hand[s.f].length<1,fn:()=>act(()=>humanAttack(s))});
   if(s.cls==='Transport')b.push({l:'Beam',c:'warn',dis:s.beamed||s.frozen||s.wait||S.hand[s.f].length<1,fn:()=>act(()=>humanBeam(s))});
   if(s.moved&&!s.mined&&s.lastWake.length&&S.reserves[s.f]>0&&S.hand[s.f].length)b.push({l:'Drop mine',fn:()=>act(()=>humanMine(s))});
-  const st=`${sName(s)}: move ${moveOf(s)}${SHIPS[s.cls].fire?`, fire ${fireOf(s)}`:s.cls==='Transport'?`, beam ${SHIPS.Transport.tele}`:''}${s.frozen?' (frozen)':''}${s.wait?' (arriving next turn)':''}.${anchored(s)&&!(s.cls==='Base'&&s.f==='A')?' Anchored: only a sever, push or pull can move it.':''}${anchored(s)&&s.cls==='Base'&&s.f==='A'?' Moving off the rock breaks your anchor.':''}`;setMsg(S.lastLogT&&Date.now()-S.lastLogT<4000?S.log[S.log.length-1]+'  \u00b7  '+st:st)}
+  const st=`${sName(s)}: move ${moveOf(s)}${SHIPS[s.cls].fire?`, fire ${fireOf(s)}`:s.cls==='Transport'?`, beam ${SHIPS.Transport.tele}`:''}${s.frozen?' (frozen)':''}${s.wait?' (arriving next turn)':''}.${!canMove&&!s.wait&&!s.frozen&&!anchored(s)?(s.moved?' Already moved this turn, so Move is greyed out.':S.hand[s.f].length?'':' No cards in hand, so it can\u2019t move.'):''}${s.frozen?' Frozen: it can\u2019t move, fire or defend this turn.':''}${s.wait?' It can\u2019t move until it arrives.':''}${anchored(s)&&!(s.cls==='Base'&&s.f==='A')?' Anchored: only a sever, push or pull can move it.':''}${anchored(s)&&s.cls==='Base'&&s.f==='A'?' Moving off the rock breaks your anchor.':''}`;setMsg(S.lastLogT&&Date.now()-S.lastLogT<4000?S.log[S.log.length-1]+'  \u00b7  '+st:st)}
  else if(!ins)setMsg(S.lastLogT&&Date.now()-S.lastLogT<4000?S.log[S.log.length-1]:'Tap one of your ships, or a rune in your hand to cast it.');
  if(S.ships.some(x=>x.f===S.player&&!x.alive))b.push({l:'Summon',fn:()=>act(humanSummon)});
  if(S.lost[S.player]>0)b.push({l:'Rebuild pawn',fn:()=>act(humanRebuild)});
