@@ -797,7 +797,7 @@ async function runTutorial(){
  setup('C');const dn=Math.PI/2,up=-Math.PI/2;
  const put=(f,cls,px,py,a)=>{const s=sh(f,cls);s.x=px;s.y=py;s.a=a};
  put('C','Base',3,2.1,dn);put('C','HeavyCruiser',1.2,1.0,dn);put('C','LightCruiser',5.3,1.5,dn);put('C','Transport',5.3,2.65,dn);
- put('A','Base',3,7.2,up);put('A','HeavyCruiser',1.2,3.2,up);put('A','LightCruiser',4.8,3.2,up);put('A','Transport',5.3,6.4,up);
+ put('A','Base',3,7.2,up);put('A','HeavyCruiser',1.2,3.2,up);put('A','LightCruiser',4.4,3.55,up);put('A','Transport',5.3,6.4,up);
  for(const s of S.ships){s.wait=false;s.moved=false}
  S.reserves.A=0;
  const lows=S.deck.A.filter(c=>c.t==='ops'&&c.v<=3).slice(0,12);S.hand.A=lows;S.deck.A=S.deck.A.filter(c=>!lows.includes(c));
@@ -808,7 +808,7 @@ async function runTutorial(){
  const corvette=sh('A','HeavyCruiser'),corsair=sh('A','LightCruiser');
  // 1 goal
  lesson(1,'The goal and the board');
- await coachNext(`<b>Welcome, TEL-CORP pilot.</b> You fly the fuchsia fleet from the ${isWide()?'left side':'top'} of the board. The cyan A.S.A.L.T. fleet sits ${isWide()?'on the right':'below'}. The first side to collect <b>6 crystals</b> wins.`);
+ await coachNext(`<b>Welcome, TEL-CORP pilot.</b> You fly the fuchsia fleet from the ${isWide()?'left side':'top'} of the board. The cyan A.S.A.L.T. fleet sits ${isWide()?'on the right':'below'}, but two of its raiders have already slipped into your space. The first side to collect <b>6 crystals</b> wins.`);
  await coachNext('Crystals come from <b>mining</b>: park your <b>Prosperity</b> (your Base) against the <b>Asteroid</b> in the middle and it mines 2 per turn. A.S.A.L.T. earns them by cutting your anchor, wrecking ships, and more.');
  await coachNext(`Your <b>cards</b> are ${isWide()?'on the right':'at the bottom'}. They are your moves, your attacks and your shields. <b>Hold a card</b> to see it big. You draw 4 each turn, up to a hand of 12.`);
  // 2 pawns
