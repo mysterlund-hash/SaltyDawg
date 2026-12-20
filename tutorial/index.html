@@ -797,7 +797,7 @@ async function runTutorial(){
  setup('C');const dn=Math.PI/2,up=-Math.PI/2;
  const put=(f,cls,px,py,a)=>{const s=sh(f,cls);s.x=px;s.y=py;s.a=a};
  put('C','Base',3,2.1,dn);put('C','HeavyCruiser',1.2,1.0,dn);put('C','LightCruiser',5.3,1.5,dn);put('C','Transport',5.3,2.65,dn);
- put('A','Base',3,7.2,up);put('A','HeavyCruiser',1.2,3.2,up);put('A','LightCruiser',4.4,3.55,up);put('A','Transport',5.3,6.4,up);
+ put('A','Base',3,7.2,up);put('A','HeavyCruiser',1.2,3.2,up);put('A','LightCruiser',4.85,3.85,up);put('A','Transport',5.3,6.4,up);
  for(const s of S.ships){s.wait=false;s.moved=false}
  S.reserves.A=0;
  const lows=S.deck.A.filter(c=>c.t==='ops'&&c.v<=3).slice(0,12);S.hand.A=lows;S.deck.A=S.deck.A.filter(c=>!lows.includes(c));
@@ -829,7 +829,7 @@ async function runTutorial(){
  const turn1=humanTurn();
  lesson(2,'Pawns and moving');
  tutReset();TUT.sel=s=>s.id===base.id;
- TUT.subs=[[/How many cards will/,'The Prosperity moves <b>1 card length</b>. Choose <b>1 card</b>.'],[/tap the card to lay face down/,'Tap any <b>low</b> card to lay it face down. Spend low cards on moving and keep your high ones for attacks.'],[/First card\. FWD/,'Press <b>FWD</b>: the card goes straight ahead, toward the Asteroid.'],[/Land the ship/,'Now <b>land</b> the ship. Press <b>FWD</b> again, end to end with that card. Its bow will touch the Asteroid.']];
+ TUT.subs=[[/How many cards will/,'The Prosperity moves <b>1 card length</b>. Choose <b>1 card</b>.'],[/tap the card to lay face down/,'Tap any <b>low</b> card to lay it face down. Spend low cards on moving and keep your high ones for attacks.'],[/First card\. FWD/,'Press <b>FWD</b>: the card goes straight ahead, toward the Asteroid.'],[/Land the ship/,'Now <b>land</b> the ship. Press <b>YAW</b>.'],[/Drag the ship.s bow/,'<b>Swing the bow.</b> The ship’s back end stays inside the wash of the card you just laid, so it can turn freely. Watch the outline: when it turns <b>amber</b>, the ship is touching the Asteroid. Let go there.'],[/^Touches/,'<b>Amber: touching.</b> Here that is the Asteroid, which is how a Base anchors. Let go to land.']];
  TUT.cardFilter=c=>c.t==='ops'&&c.v<=5;
  TUT.ovsubs=[[/touches the Asteroid/,'Touching the Asteroid is exactly how a Base <b>anchors</b>. Press <b>Lay it</b>.']];
  TUT.allow=t=>t==='Move';
@@ -839,7 +839,6 @@ async function runTutorial(){
  coachSet('Press <b>Move</b>.');
  await until(()=>base.moved);await until(()=>!UI.busy);
  if(!anchored(base)){snapAnchor(base);render()}
- await tutLandingReplay(base);
  tutReset();
  lesson(3,'Anchor and mine');
  await coachNext('<b>Anchored!</b> A Base touching the Asteroid anchors and mines. See the gold ring on its core. At the end of your turn it mines <b>2 crystals</b>. An anchored Base cannot move until an enemy cuts it loose. (In a real game you must anchor within 5 turns or A.S.A.L.T. scores.)');
@@ -874,6 +873,7 @@ async function runTutorial(){
  await coachNext(`Your Prosperity mined. You now have <b>${S.crystals.C}</b> crystal${S.crystals.C===1?'':'s'} (see the score at the top).`);
  // A's turn: defense
  S.turn='A';startOfTurn('A');render();
+ {const d=dist(corsair,base);if(d>0.01){const k=1.95/d;corsair.x=base.x+(corsair.x-base.x)*k;corsair.y=base.y+(corsair.y-base.y)*k;render()}}
  await coachNext('Now A.S.A.L.T. is about to attack your Prosperity with its <b>Corsair</b>. When an enemy <b>declares an attack</b>, you get to <b>respond with pawns</b> before the line is laid.');
  TUT.subs=[[/declares an attack/,()=>base.core?'<b>Defense.</b> The red ring shows the attack’s reach. Your Prosperity already has a <b>core pawn</b> from setup, so it will absorb the hit. You can also tap a clear spot on the line to place a pawn that <b>blocks</b> it. Press <b>Done</b> when ready.':'<b>Defense.</b> The red ring shows the attack’s reach. Tap a clear spot on the line to place a pawn that <b>blocks</b> it, or tap your <b>Prosperity</b> to put a pawn on its <b>core</b> so it absorbs the next hit. Place one, then press <b>Done</b>.']];
  await pawnResponse(corsair,2);tutReset();
