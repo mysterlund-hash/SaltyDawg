@@ -91,7 +91,8 @@ button:disabled{opacity:.35}button.pri{background:#3a2f7a;border-color:#6d5fd0}b
 "use strict";
 {
 // ===== constants =====
-const RC=0.125/3.5, HW=0.714/2-RC; // corner radius 1/8 in on a 3.5 in card; the wash runs between the corner tangent points
+const RC=0.125/3.5, HW=0.2*0.714/2; // corner radius 1/8 in on a 3.5 in card; the wash ends pinch to 20% of the card width
+const ENVL=[-0.0728, -0.0797, -0.0993, -0.1297, -0.1657, -0.2005, -0.2282, -0.2442, -0.2478, -0.248, -0.245, -0.2381, -0.2282, -0.2174, -0.2074, -0.1992, -0.1928, -0.1873, -0.1821, -0.1775, -0.1745, -0.1746, -0.1783, -0.1852, -0.1944, -0.2049, -0.2164, -0.2292, -0.2437, -0.2597, -0.2762, -0.2917, -0.3049, -0.3148, -0.3213, -0.3245, -0.3251, -0.3235, -0.3197, -0.3135, -0.3045, -0.2906, -0.2602, -0.2174, -0.1718, -0.1309, -0.0994, -0.0796, -0.0728],ENVR=[0.0733, 0.0798, 0.0969, 0.1229, 0.1571, 0.1989, 0.2446, 0.2842, 0.3067, 0.3179, 0.3184, 0.3097, 0.2951, 0.2779, 0.2608, 0.2455, 0.2325, 0.2213, 0.2115, 0.2034, 0.1974, 0.1943, 0.1937, 0.1951, 0.1972, 0.1996, 0.2022, 0.2059, 0.2115, 0.2195, 0.2294, 0.24, 0.2499, 0.258, 0.2633, 0.2658, 0.2662, 0.2652, 0.2631, 0.2596, 0.254, 0.2445, 0.2219, 0.1897, 0.155, 0.1229, 0.0971, 0.0799, 0.0734]; // wash ribbon edges across the card, forward end first
 const L=1, W=0.714, CORE=0.2, AR=0.42, PR=0.1, BW=6, BH=9, WIN=6, COUNTDOWN=5, DRAW=4, HANDMAX=12, START=6;
 const NAME={C:'TEL-CORP',A:'A.S.A.L.T.'};
 const SHIPS={Base:{C:'Prosperity',A:'Galleon',move:1,fire:1,att:1,cost:22},
@@ -118,6 +119,7 @@ function overlapTrim(a,b,cut){const d=dir(a.a),p=[-d[1],d[0]],hl=(L-cut)/2-0.02,
  const A=[[1,1],[1,-1],[-1,-1],[-1,1]].map(([i,j])=>({x:cx+d[0]*hl*i+p[0]*hw*j,y:cy+d[1]*hl*i+p[1]*hw*j})),B=corners(b,0.02);
  for(const c of [a,b]){const e=dir(c.a);for(const ax of [e,[-e[1],e[0]]]){const pa=A.map(q=>q.x*ax[0]+q.y*ax[1]),pb=B.map(q=>q.x*ax[0]+q.y*ax[1]);if(Math.max(...pa)<Math.min(...pb)||Math.max(...pb)<Math.min(...pa))return false}}return true}
 function local(pt,c){const d=dir(c.a),dx=pt.x-c.x,dy=pt.y-c.y;return{u:dx*d[0]+dy*d[1],v:-dx*d[1]+dy*d[0]}}
+function inWash(pt,c){const q=local(pt,c);if(Math.abs(q.u)>L/2+1e-6)return false;const t=(L/2-q.u)/L*48,i=Math.max(0,Math.min(47,Math.floor(t))),f=Math.min(1,t-i),l=ENVL[i]+(ENVL[i+1]-ENVL[i])*f,r=ENVR[i]+(ENVR[i+1]-ENVR[i])*f;return q.v>=l-0.012&&q.v<=r+0.012}
 function circleRect(pt,r,c){const q=local(pt,c);const cu=Math.max(-L/2,Math.min(L/2,q.u)),cv=Math.max(-W/2,Math.min(W/2,q.v));return Math.hypot(q.u-cu,q.v-cv)<=r}
 function segPtDist(p,q,c){const dx=q.x-p.x,dy=q.y-p.y,t=Math.max(0,Math.min(1,((c.x-p.x)*dx+(c.y-p.y)*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x+t*dx-c.x,p.y+t*dy-c.y)}
 function segHitsRect(p,q,c){for(let i=0;i<=8;i++){const t=i/8;if(circleRect({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t},0.01,c))return true}return false}
@@ -127,11 +129,11 @@ function layFirst(core,a){const d=dir(a);return rectAt(core.x+d[0]*L/2,core.y+d[
 function layFwd(prev){const f=fwdOf(prev),d=dir(prev.a);return rectAt(f.x+d[0]*L/2,f.y+d[1]*L/2,prev.a)}
 function layYaw(prev,a){let D=wrap(a-prev.a);const M=Math.PI*175/180;D=Math.max(-M,Math.min(M,D));a=prev.a+D;
  const s=L-HW*Math.abs(Math.sin(D)),af=aftOf(prev),dp=dir(prev.a),piv={x:af.x+dp[0]*s,y:af.y+dp[1]*s},d=dir(a);return rectAt(piv.x+d[0]*L/2,piv.y+d[1]*L/2,a)}
-// YAW that follows a point: the new card's wash (aft edge) may sit anywhere inside the previous card, at any angle.
+// YAW that follows a point: the new card's narrow wash (aft edge) may sit anywhere inside the previous card's wash, at any angle.
 function yawFollow(prev,F){const d=dir(prev.a),p=[-d[1],d[0]];let best=null;
  for(let i=0;i<=30;i++)for(let j=0;j<=14;j++){const u=-L/2+L*i/30,v=-W/2+W*j/14,P={x:prev.x+d[0]*u+p[0]*v,y:prev.y+d[1]*u+p[1]*v};
   const dx=F.x-P.x,dy=F.y-P.y,m=Math.hypot(dx,dy);if(m<1e-6)continue;const nd=[dx/m,dy/m],np=[-nd[1],nd[0]];
-  let ok=true;for(const k of [1,-1]){const q=local({x:P.x+np[0]*HW*k,y:P.y+np[1]*HW*k},prev);if(Math.abs(q.u)>L/2+1e-6||Math.abs(q.v)>W/2+1e-6){ok=false;break}}if(!ok)continue;
+  let ok=true;for(const k of [1,0.5,0,-0.5,-1]){if(!inWash({x:P.x+np[0]*HW*k,y:P.y+np[1]*HW*k},prev)){ok=false;break}}if(!ok)continue;
   const err=Math.abs(m-L)-u*0.001;if(!best||err<best.err)best={err,P,a:Math.atan2(nd[1],nd[0])}}
  if(!best)return layFwd(prev);const nd=dir(best.a);return rectAt(best.P.x+nd[0]*L/2,best.P.y+nd[1]*L/2,best.a)}
 function aimFromCore(s,n,w){const A=UI.aim;if(A){const dx=w.x-s.x,dy=w.y-s.y,d=Math.hypot(dx,dy);if(d<=CORE){A.frozen=false;A.touchedCore=true;A.p0={x:dx,y:dy}}else A.frozen=true}const p=A&&A.p0,off=p?{x:p.x,y:p.y}:{x:0,y:0},P={x:s.x+off.x,y:s.y+off.y};return{a:Math.atan2(w.y-P.y,w.x-P.x),off}}
