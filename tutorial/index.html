@@ -165,7 +165,7 @@ function setup(player){
  const place=(f,cls,x,y)=>{const top=home(f)==='top';S.ships.push({id:id++,f,cls,x,y:top?BH-y:y,a:top?down:up,alive:true,anchored:false,moved:false,attacks:0,bonus:0,raidho:false,frozen:null,wait:false,core:false,beamed:false,lastWake:[],mined:false})};
  for(const f of ['C','A']){place(f,'HeavyCruiser',1.2,8.3);place(f,'Base',3,8.3);place(f,'LightCruiser',4.8,8.3);place(f,'Transport',5.3,6.95)}
  for(const f of ['C','A'])for(let k=0;k<START;k++)draw(f)}
-function log(t){S.log.push(t);S.lastLogT=Date.now();if(!AUTO)document.getElementById('msg').textContent=t}
+function log(t){S.log.push(t);S.lastLogT=Date.now();if(!AUTO){const m=document.getElementById('msg');m.dataset.o='';m.textContent=t}}
 // ===== contacts =====
 function contacts(rect,mover,f,ignoreWakes,asShip){const out=[];
  if(circleRect(S.ast,AR,rect))out.push({type:'ast'});
@@ -387,12 +387,16 @@ const wideMQ=matchMedia('(min-width:800px) and (min-aspect-ratio:1/1)');const is
 function overlay(html,low){document.getElementById('ovHost').innerHTML=`<div class="overlay ${low?'low':''}"><div class="box">${html}</div></div>`}
 function closeOverlay(){document.getElementById('ovHost').innerHTML=''}
 function setActions(btns){const el=document.getElementById('actions');el.innerHTML='';for(const b of btns){const e=document.createElement('button');e.textContent=b.l;if(b.c)e.className=b.c;if(b.dis)e.disabled=true;e.onclick=b.fn;el.appendChild(e)}el.scrollLeft=0}
-function setMsg(t){if(!AUTO)document.getElementById('msg').textContent=t}
+function setMsg(t){if(!AUTO){const m=document.getElementById('msg');m.dataset.o=t;m.textContent=fineText(t)}}
 function ask(msg,btns){return new Promise(res=>{setMsg(msg);setActions(btns.map(b=>({...b,fn:()=>res(b.k)})))})}
 function askYes(title,body,yes,no){return new Promise(res=>{overlay(`<h2>${title}</h2><p>${body}</p><div class="row"><button class="warn" id="y">${yes}</button><button id="n">${no}</button></div>`);
  document.getElementById('y').onclick=()=>{closeOverlay();res(true)};document.getElementById('n').onclick=()=>{closeOverlay();res(false)}})}
 function pickCard(msg,filter,suggest,cancel){return new Promise(res=>{UI.cardState=c=>filter&&!filter(c)?'no':(suggest&&c===suggest?'sug':'');UI.onCard=c=>{if(filter&&!filter(c))return;UI.onCard=null;UI.cardState=null;renderHand();res(c)};
  renderHand();setMsg(msg);setActions([...(suggest?[{l:`Use ${cardLabel(suggest)}`,c:'go',fn:()=>{UI.onCard=null;UI.cardState=null;renderHand();res(suggest)}}]:[]),...(cancel?[{l:'Cancel',fn:()=>{UI.onCard=null;UI.cardState=null;renderHand();res(null)}}]:[])])})}
+const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
+function fineText(h){if(!FINE||!UI.aim||!UI.aim.compute||!UI.aim.compute.core||typeof h!=='string')return h;
+ let t=h.replace(/\bPress on\b/g,'Point at').replace(/\bpress on\b/g,'point at').replace(/\bdrag toward\b/g,'move toward').replace(/\bdrag out\b/g,'move out').replace(/\bdrag to choose\b/g,'move to choose').replace(/\bDrag to re-lay\b/g,'Move to re-lay').replace(/\bDrag to point\b/g,'Move to point').replace(/\bDrag to aim\b/g,'Move to aim').replace(/\b[Ll]et go to (lock|fire|place it|place)\b/g,(m,a)=>'Click to '+a).replace(/\bthen let go\b/g,'then click').replace(/\b([Dd])rag to (set|swing|choose|point|aim)\b/g,(m,d,a)=>(d==='D'?'Move':'move')+' to '+a).replace(/\bSlide back into the core to re-aim\b/g,'Move back onto the core to re-aim');
+ if(!/[Cc]lick/.test(t))t+=' Click to lock it.';return t}
 function aim(msg,compute,cancel){return new Promise(res=>{const base=cancel?[{l:'Cancel',fn:()=>{UI.aim=null;render();res(null)}}]:[];UI.aim={compute,res,a:null,pv:null,msg,base,blk:0};setMsg(msg);setActions(base)})}
 function toWorld(ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const g=document.getElementById('world');const m=(g||svg).getScreenCTM().inverse();const w=pt.matrixTransform(m);return{x:w.x,y:w.y}}
 function aimAt(w){const A=UI.aim;if(UI.replay)return;if(A.w0)A.mv=Math.max(A.mv||0,Math.hypot(w.x-A.w0.x,w.y-A.w0.y));const a=Math.atan2(w.y-A.compute.pivot().y,w.x-A.compute.pivot().x);A.a=a;A.w=w;A.pv=A.compute.at(a,w);if(A.pv&&A.pv.a!=null)A.a=A.pv.a;{const k=A.pv.blocker&&A.compute.setN?A.pv.idx+1:0;if(k!==A.blk){A.blk=k;setActions(k?[...A.base,{l:`Use ${k} card${k>1?'s':''}`,c:'go',fn:()=>{UI.rtok=(UI.rtok||0)+1;UI.replay=false;UI.flash=null;A.compute.setN(k);A.blk=-1;A.msg=`Now ${k} card${k>1?'s':''}. Drag to aim, let go to lock.`;setMsg(A.msg);aimAt(A.w)}}]:A.base)}}if(A.pv.warn)setMsg('Touches '+A.pv.warn+'. Let go to lay it anyway.');else if(A.pv.ok)setMsg(A.msg);rbSoon()}
@@ -464,12 +468,22 @@ svg.addEventListener('pointerdown',ev=>{loupeEv=ev;clearTimeout(loupeT);loupeT=s
 svg.addEventListener('pointermove',ev=>{loupeEv=ev;if(loupeOn)moveLoupe(ev)});
 const stopLoupe=()=>{clearTimeout(loupeT);loupeEv=null;hideLoupe()};window.addEventListener('pointerup',stopLoupe);window.addEventListener('pointercancel',stopLoupe);
 document.getElementById('zIn').onclick=()=>zoomMid(1.4);document.getElementById('zOut').onclick=()=>zoomMid(1/1.4);document.getElementById('zReset').onclick=()=>{ZM.s=1;applyView()};
-svg.addEventListener('pointerdown',ev=>{UI.down=true;UI.downSvg=true;if(UI.aim){svg.setPointerCapture(ev.pointerId);const w0=toWorld(ev),A0=UI.aim;A0.p0=null;A0.frozen=true;A0.touchedCore=false;A0.w0=w0;A0.mv=0;try{const pv=A0.compute.pivot(),dx=w0.x-pv.x,dy=w0.y-pv.y,d=Math.hypot(dx,dy);if(A0.compute.core&&d<=CORE*1.5){A0.frozen=false;A0.touchedCore=true;A0.p0=d>CORE?{x:dx*CORE/d,y:dy*CORE/d}:{x:dx,y:dy}}}catch(_){}aimAt(w0)}else if(UI.onDrag){svg.setPointerCapture(ev.pointerId);UI.onDrag(toWorld(ev))}});
+svg.addEventListener('pointerdown',ev=>{UI.skipUp=false;UI.down=true;UI.downSvg=true;if(UI.aim){svg.setPointerCapture(ev.pointerId);const w0=toWorld(ev),A0=UI.aim;A0.p0=null;A0.frozen=true;A0.touchedCore=false;A0.w0=w0;A0.mv=0;try{const pv=A0.compute.pivot(),dx=w0.x-pv.x,dy=w0.y-pv.y,d=Math.hypot(dx,dy);if(A0.compute.core&&d<=CORE*1.5){A0.frozen=false;A0.touchedCore=true;A0.p0=d>CORE?{x:dx*CORE/d,y:dy*CORE/d}:{x:dx,y:dy}}}catch(_){}aimAt(w0)}else if(UI.onDrag){svg.setPointerCapture(ev.pointerId);UI.onDrag(toWorld(ev))}});
 svg.addEventListener('pointermove',ev=>{if(UI.aim&&(UI.down||ev.pointerType==='mouse'))aimAt(toWorld(ev));else if(UI.onDrag&&(UI.down||ev.pointerType==='mouse'))UI.onDrag(toWorld(ev))});
-svg.addEventListener('pointerup',ev=>{UI.down=false;const wasDown=UI.downSvg;UI.downSvg=false;if(Date.now()-lastBig<800)return;const w=toWorld(ev);
+svg.addEventListener('pointerup',ev=>{if(UI.skipUp){UI.skipUp=false;UI.down=false;UI.downSvg=false;return}UI.down=false;const wasDown=UI.downSvg;UI.downSvg=false;if(Date.now()-lastBig<800)return;const w=toWorld(ev);
  if(UI.aim){if(!wasDown)return;aimAt(w);const A=UI.aim;let outC=true;try{if(A.compute.core){const pv=A.compute.pivot();outC=A.touchedCore&&(A.compute.anyRelease?A.mv>0.08:Math.hypot(w.x-pv.x,w.y-pv.y)>CORE*1.15)}}catch(_){}if(!outC&&A.pv&&A.pv.ok){setMsg(A.compute.nf||'Not fired. Press on the core, drag out to aim, then let go.');return}if(A.pv&&A.pv.ok){UI.aim=null;A.res(A.a);render()}else if(A.pv){setMsg(`Can't lock there: ${A.pv.why||'blocked'}. Drag to re-aim.`);if(A.pv.kind==='line'&&A.pv.idx!=null&&!UI.replay)playLine(A.pv.cards.slice(0,A.pv.idx+1),A.pv.f||S.player,A.pv.idx)}return}
  if(UI.onTap){UI.onTap(w);return}
  if(S&&S.turn===S.player&&!UI.busy){const s=S.ships.find(s=>s.alive&&s.f===S.player&&circleRect(w,0,shipRect(s)));const e=s?null:S.ships.find(s=>s.alive&&s.f!==S.player&&circleRect(w,0,shipRect(s)));UI.sel=(s&&(!TUT.sel||TUT.sel(s)))?s.id:null;UI.insp=e?e.id:null;idle()}});
+// ===== mouse: hover the core for the loupe, move out to aim, one click locks (touch keeps press and drag) =====
+svg.addEventListener('pointermove',ev=>{const A=UI.aim;if(!A||ev.pointerType!=='mouse'||UI.down||UI.replay||!A.compute.core)return;
+ const w=toWorld(ev);let pv;try{pv=A.compute.pivot()}catch(_){return}const dx=w.x-pv.x,dy=w.y-pv.y,d=Math.hypot(dx,dy);
+ if(d<=CORE*1.5){A.frozen=false;A.touchedCore=true;A.p0=d>CORE?{x:dx*CORE/d,y:dy*CORE/d}:{x:dx,y:dy};A.w0=w;A.mv=0;moveLoupe(ev)}else{A.frozen=true;hideLoupe()}},true);
+svg.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')hideLoupe()});
+svg.addEventListener('pointerdown',ev=>{const A=UI.aim;if(!A||ev.pointerType!=='mouse'||ev.button!==0||UI.replay||!A.compute.core||!A.touchedCore)return;
+ const w=toWorld(ev);let pv;try{pv=A.compute.pivot()}catch(_){return}
+ const out=A.compute.anyRelease?(A.mv>0.08):Math.hypot(w.x-pv.x,w.y-pv.y)>CORE*1.15;if(!out)return;
+ ev.stopImmediatePropagation();ev.preventDefault();UI.skipUp=true;hideLoupe();aimAt(w);
+ if(A.pv&&A.pv.ok){UI.aim=null;A.res(A.a);render()}else if(A.pv){setMsg(`Can't lock there: ${A.pv.why||'blocked'}. Move to re-aim.`);if(A.pv.kind==='line'&&A.pv.idx!=null&&!UI.replay)playLine(A.pv.cards.slice(0,A.pv.idx+1),A.pv.f||S.player,A.pv.idx)}},true);
 function tapPoint(msg,valid,cancel){return new Promise(res=>{setMsg(msg);UI.onTap=w=>{if(valid(w)){UI.onTap=null;res(w)}};setActions(cancel?[{l:'Cancel',fn:()=>{UI.onTap=null;res(null)}}]:[])})}
 const cardLabel=c=>c.t==='ops'?(c.v===11?'HD 11':String(c.v)):RUNES[c.k];
 const cardImg=c=>c.t==='ops'?`assets/${c.f}_ops${c.v}.jpg`:`assets/${c.f}_rune_${c.k}.jpg`;
@@ -760,7 +774,7 @@ function coachPlace(){const c=document.getElementById('coach');const wide=innerW
  const cand=[{top:hd},{top:mt-h}];const fp=coachFocus();const ob=document.querySelector('#ovHost .box,#ovHost .tip,#ovHost>div>div');const obr=ob&&ob.offsetParent!==null?ob.getBoundingClientRect():null;
  let best=null;for(const k of cand){const r={top:k.top,bottom:k.top+h};let pen=0;for(const p of fp)if(p.y>r.top-50&&p.y<r.bottom+50)pen+=1;if(obr&&!(obr.bottom<r.top||obr.top>r.bottom))pen+=6;pen+=k===cand[1]?0.1:0;if(!best||pen<best.pen)best={pen,top:k.top}}
  c.style.bottom='auto';c.style.top=Math.round(best.top)+'px'}
-function coachSet(h){const c=document.getElementById('coach');c.style.display='block';c.querySelector('.ckt').textContent=STEPLBL;c.querySelector('.ct').innerHTML=h;c.querySelector('.cr').style.display='none';if(c.classList.contains('min')){c.classList.add('newmsg');setTimeout(()=>c.classList.remove('newmsg'),2500)}coachPlace();try{if(S)renderBoard()}catch(e){}}
+function coachSet(h){h=fineText(h);const c=document.getElementById('coach');c.style.display='block';c.querySelector('.ckt').textContent=STEPLBL;c.querySelector('.ct').innerHTML=h;c.querySelector('.cr').style.display='none';if(c.classList.contains('min')){c.classList.add('newmsg');setTimeout(()=>c.classList.remove('newmsg'),2500)}coachPlace();try{if(S)renderBoard()}catch(e){}}
 function coachNext(h,label){return new Promise(res=>{coachSet(h);const c=document.getElementById('coach'),b=document.getElementById('cNext');c.querySelector('.cr').style.display='flex';b.textContent=label||'Next';b.onclick=()=>{c.querySelector('.cr').style.display='none';res()}})}
 function coachHide(){document.getElementById('coach').style.display='none'}
 window.TUTHINT=function(){try{if(!S||UI.aim)return[];if(TUT.hint)return TUT.hint();if(UI.busy||UI.onTap||UI.replay)return[];if(TUT.sel){const cur=UI.sel!=null?S.ships.find(x=>x.id===UI.sel):null;if(cur&&TUT.sel(cur))return[];return S.ships.filter(x=>x.alive&&x.f==='C'&&TUT.sel(x))}}catch(e){}return[]};
@@ -771,7 +785,7 @@ const _setActions=setActions;setActions=function(b){_setActions(b);tutFilter()};
 function tutFilter(){if(!TUT.allow)return;const bs=[...document.getElementById('actions').querySelectorAll('button')];if(!bs.some(b=>/^(Move|Attack|Beam|End turn)/.test(b.textContent.trim())))return;for(const b of bs){const t=b.textContent.trim();const free=t==='Rules'||t==='Cancel';const ok=free||TUT.allow(t);b.classList.toggle('tutdim',!ok);if(!ok)b.disabled=true;b.classList.toggle('tuthint',ok&&!free)}}
 const _aiRespond=aiRespond;aiRespond=function(f,need,role,o){if(TUT.aiScript&&TUT.aiScript.length){const v=TUT.aiScript.shift();if(v>0){const c=S.hand[f].find(k=>val(k,1)===v);if(c)S.hand[f]=S.hand[f].filter(k=>k!==c)}return v}return _aiRespond(f,need,role,o)};
 const _pickCard=pickCard;pickCard=function(m,f,s,c){return _pickCard(m,TUT.cardFilter?(x=>TUT.cardFilter(x,m)&&(!f||f(x))):f,s,c)};
-new MutationObserver(()=>{const t=document.getElementById('msg').textContent;for(const [re,say0] of TUT.subs)if(re.test(t)){const say=typeof say0==='function'?say0():say0;if(say)coachSet(say);return}if(TUT.base&&!UI.busy){const b=TUT.base();if(b)coachSet(b)}}).observe(document.getElementById('msg'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(()=>{const me=document.getElementById('msg'),t=me.dataset.o||me.textContent;for(const [re,say0] of TUT.subs)if(re.test(t)){const say=typeof say0==='function'?say0():say0;if(say)coachSet(say);return}if(TUT.base&&!UI.busy){const b=TUT.base();if(b)coachSet(b)}}).observe(document.getElementById('msg'),{childList:true,characterData:true,subtree:true});
 function tutReset(){TUT.base=null;TUT.hint=null;TUT.sel=null;TUT.allow=null;TUT.cardFilter=null;TUT.subs=[];window.TUTZONE=null}
 const C=()=>S.ships,sh=(f,cls)=>S.ships.find(s=>s.f===f&&s.cls===cls);
 function ovTextWatch(){new MutationObserver(()=>{const t=document.getElementById('ovHost').textContent;for(const [re,say] of TUT.ovsubs||[])if(re.test(t)){coachSet(say);return}}).observe(document.getElementById('ovHost'),{childList:true,subtree:true,characterData:true})}
